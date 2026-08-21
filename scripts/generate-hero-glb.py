@@ -242,8 +242,6 @@ model.meshes = [gltflib.Mesh(primitives=mesh_primitives, name="Hero_Mesh")]
 
 
 # ── Write GLB ────────────────────────────────────────────────────────────────
-gltf = gltflib.GLTF(model=model)
-
 out_dir = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'fixtures', 'web-hero')
 os.makedirs(out_dir, exist_ok=True)
 out_path = os.path.join(out_dir, 'canonical.glb')
@@ -251,7 +249,9 @@ out_path = os.path.join(out_dir, 'canonical.glb')
 # Combine binary data
 binary_data = pos_bytes + norm_bytes + uv_bytes + idx_bytes
 
-gltf.save_binary_gltf(out_path, binary_data)
+resource = gltflib.GLBResource(binary_data)
+gltf = gltflib.GLTF(model=model, resources=[resource])
+gltf.export_glb(out_path)
 
 # ── Report ───────────────────────────────────────────────────────────────────
 size_bytes = os.path.getsize(out_path)

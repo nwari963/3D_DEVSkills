@@ -101,15 +101,16 @@ if (!p) {
 
 // ── Parse GLB ───────────────────────────────────────────────────────────────
 const glbBuffer = readFileSync(inputFile);
-let offset = 12;
-const header = new DataView(glbBuffer.buffer, glbBuffer.byteOffset, 12);
-const chunkLen = header.getUint32(4);
-const chunkType = header.getUint32(8);
+// GLB layout: 12-byte header, then chunks each with 8-byte prefix (uint32 length, uint32 type)
+// First chunk starts at offset 12: length at [12..16], type at [16..20], data at [20..20+length]
+const view = new DataView(glbBuffer.buffer, glbBuffer.byteOffset, glbBuffer.byteLength);
+const chunkLen = view.getUint32(12, true);   // little-endian
+const chunkType = view.getUint32(16, true);
 if (chunkType !== 0x4E4F534A) {
-  console.error('First chunk is not JSON. Is this a valid GLB?');
+  console.error(`First chunk is not JSON (got 0x${chunkType.toString(16)}). Is this a valid GLB?`);
   process.exit(1);
 }
-const jsonStr = glbBuffer.slice(12, 12 + chunkLen).toString('utf-8');
+const jsonStr = glbBuffer.slice(20, 20 + chunkLen).toString('utf-8').replace(/\0+$/, '');
 const gltf = JSON.parse(jsonStr);
 
 // ── Compute metrics ─────────────────────────────────────────────────────────
@@ -120,7 +121,8 @@ let triangleCount = 0;
 for (const mesh of gltf.meshes || []) {
   for (const prim of mesh.primitives || []) {
     const count = gltf.accessors?.[prim.indices]?.count || 0;
-    if (prim.mode === 4) triangleCount += count / 3; // TRIANGLES = 4
+    const mode = prim.mode ?? 4; // glTF spec: default is TRIANGLES (4)
+    if (mode === 4) triangleCount += count / 3;
   }
 }
 
