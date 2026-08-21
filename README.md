@@ -48,4 +48,4 @@ The workflow was exercised on a floating koi asset with:
 - clean-scene GLB round-trip import
 - validated BLEND, GLB, source script, previews, and JSON report
 
-Skill version: **1.3.0**
+Skill version: **1.3.5**
