@@ -50,7 +50,7 @@ At the next interactive review, handle each `— hold` candidate one at a time: 
 - Smallest method: Before rendering, choose either native Eevee effects in the Combined pass, or a post path with Combined plus Depth and Vector passes. For the post path, disable native motion blur when the Vector pass is required, use Defocus for depth of field and Vector Blur for motion blur, and split render layers when foreground/background overlap creates artifacts.
 - Tradeoffs: Compositor effects are faster to retune and preserve pass-level control, but require extra passes and node setup; 2D blur lacks unseen 3D information and may produce edge or occlusion artifacts. Layer splitting improves those cases at the cost of additional render setup and output.
 - Validation: Render a test frame containing clear foreground/background depth and motion; verify Depth and Vector passes are non-empty, compare the compositor result with the intended Combined render, and inspect moving edges and occlusions. If artifacts remain, test separate foreground/background render layers.
-- Evidence: [Passes — Blender Manual](https://docs.blender.org/manual/en/latest/render/layers/passes.html), [Defocus Node — Blender Manual](https://docs.blender.org/manual/en/latest/compositing/types/filter/blur/defocus.html), and [Vector Blur Node — Blender Manual](https://docs.blender.org/manual/en/latest/compositing/types/filter/blur/vector_blur.html) — accessed 2026-08-20
+- Evidence: [Passes — Blender Manual](https://docs.blender.org/manual/en/latest/render/layers/passes.html), [Defocus Node — Blender Manual](https://docs.blender.org/manual/en/latest/compositing/types/filter/blur/defocus.html), and [Vector Blur Node — Blender Manual](https://docs.blender.org/manual/en/latest/compositing/types/filter/vector_blur.html) — accessed 2026-08-20
 - Proposed skill change: For Eevee compositing packages, decide before rendering whether depth of field and motion blur belong in the Combined pass or in post: Eevee does not include these effects in non-Combined passes; for post use Combined plus Depth/Vector with Defocus/Vector Blur, disable native motion blur when Vector is required, and inspect edge/occlusion artifacts (split render layers when necessary).
 - Review: promoted 2026-08-20 — accepted as a conditional Eevee compositing rule.
 
@@ -84,3 +84,50 @@ At the next interactive review, handle each `— hold` candidate one at a time: 
 - Validation: Check the exporter’s instance eligibility before export; after clean-scene import, count repeated objects/instances, verify shared mesh data and material assignments, compare dimensions and triangle/file-size budgets, and test the target runtime when the extension is enabled.
 - Evidence: [glTF 2.0 — Blender Manual](https://docs.blender.org/manual/en/latest/addons/scene_gltf2.html) — accessed 2026-08-21
 - Proposed skill change: At glTF delivery, enable GPU instancing only for mesh instances that meet the exporter’s structural limits and do not require per-instance material variation; otherwise realize or export a compatible ordinary mesh layout, then validate instance count, materials, dimensions, and budgets after clean-scene import.
+
+## Run — Modeling QA — 2026-08-21
+
+### Use Mesh Analysis as a print-specific preflight, not a universal mesh check — promoted
+- Problem: A mesh can be visually acceptable in Blender yet fail print-oriented constraints such as excessive overhang, insufficient thickness, self-intersection, distorted faces, or unintended sharp edges; generic triangle-count and non-manifold checks do not expose all of these physical risks.
+- Target / stage: Print / modeling QA before slicer handoff or physical output.
+- Smallest method: In Edit Mode with Solid Viewport shading, enable Overlays → Mesh Analysis and inspect the applicable Overhang, Thickness, Intersections, Distortion, and Sharp Edges displays. Set thresholds from the printer/material constraints, fix flagged regions, and rerun the analysis before export.
+- Tradeoffs: Adds a target-specific inspection pass and threshold setup; Mesh Analysis is primarily intended for 3D printing and can perform poorly on high-poly meshes while editing, so it should not become a default gate for game, web, or hero assets. It reports geometry conditions, not final slicer behavior or physical strength.
+- Validation: Record the selected analysis modes and thresholds; confirm no unintentional flagged regions remain, verify wall thickness and overhang values against the print specification, and retain a clean exported mesh plus the final analysis screenshot or checklist.
+- Evidence: [Mesh Analysis — Blender 5.2 LTS Manual](https://docs.blender.org/manual/en/latest/modeling/meshes/mesh_analysis.html) — accessed 2026-08-21
+- Proposed skill change: For print targets, add a Mesh Analysis preflight in Edit Mode for the applicable overhang, thickness, intersection, distortion, and sharp-edge limits; record thresholds and recheck flagged regions before export, while keeping this gate out of non-print workflows.
+- Review: promoted 2026-08-21 — official source verified; accepted as a print-only QA gate.
+
+## Run — Runtime — 2026-08-21
+
+### Defer optional model reveal until user intent — promoted
+- Target skill: `web-3d-runtime-expert/SKILL.md`
+- Problem: Optional or below-fold viewers can begin model downloads, decoding, and rendering before the visitor asks for 3D, competing with page loading and device resources; a poster alone does not create a user-intent gate.
+- Target / stage: Web/AR / runtime and delivery QA.
+- Smallest method: For an optional `<model-viewer>` embed, use a poster with an accessible load button, `loading="lazy"`, and `reveal="manual"`; call `dismissPoster()` only after keyboard- or pointer-activation of that button. Keep `loading="auto"` for a primary in-view viewer when progressive loading is desired.
+- Tradeoffs: Defers network, decoder, and GPU work and protects first paint, but adds a click before first 3D interaction and requires a real loading/error state. Manual reveal is specific to `<model-viewer>` and should not be generalized to Three.js without an equivalent gate.
+- Validation: Capture the network waterfall before and after activation; confirm no model request or decode work occurs before activation, the poster/button is visible and keyboard-operable, the model becomes visible after activation, and load/error/LCP/CLS results remain acceptable.
+- Evidence: [Loading — model-viewer Documentation](https://modelviewer.dev/docs/#loading) and [Lazy Loading — model-viewer](https://modelviewer.dev/examples/loading/) — accessed 2026-08-21
+- Proposed skill change: For optional or below-fold `<model-viewer>` embeds, default to `loading="lazy"` and `reveal="manual"` with an accessible poster CTA; invoke `dismissPoster()` only on user activation and retain poster/error fallback. Use `loading="auto"` for primary in-view viewers when immediate progressive loading is desired.
+- Review: promoted 2026-08-21 — official loading and manual-reveal behavior verified; accepted for optional/below-fold viewers only.
+
+### Budget render resolution instead of mirroring device pixel ratio — promoted
+- Target skill: `web-3d-runtime-expert/SKILL.md`
+- Problem: Rendering at the full `devicePixelRatio` multiplies drawing-buffer pixels on high-DPI phones and desktop displays, increasing GPU time and memory and causing dropped frames or context instability even when the scene is otherwise within budget.
+- Target / stage: Web/AR / runtime performance QA.
+- Smallest method: In a Three.js viewer, set an explicit tested cap such as `renderer.setPixelRatio(Math.min(window.devicePixelRatio, targetPixelRatioCap))`, then resize from the canvas’s logical CSS dimensions. Choose the cap from target-device frame-time and memory tests rather than assuming that native device pixel ratio is required.
+- Tradeoffs: A lower cap can soften fine details on high-DPI displays, while a cap that is too high preserves sharpness at the cost of frame time, battery, and memory. The cap is renderer-specific and must be retested for post-processing or unusually large canvases.
+- Validation: Record the selected cap and target device; compare `renderer.getDrawingBufferSize()`, frame time, dropped frames, memory/context-loss symptoms, and interaction latency against uncapped rendering, then inspect model edges and textural detail for unacceptable softness.
+- Evidence: [WebGL best practices — MDN](https://developer.mozilla.org/en-US/docs/Web/API/WebGL_API/WebGL_best_practices) and [WebGLRenderer — Three.js Docs](https://threejs.org/docs/pages/WebGLRenderer.html) — accessed 2026-08-21
+- Proposed skill change: For Three.js viewers, make drawing-buffer resolution a budgeted setting: `renderer.setPixelRatio(Math.min(window.devicePixelRatio, targetPixelRatioCap))`, resize from logical CSS dimensions, and record the cap plus sharpness/performance results in the performance report instead of blindly mirroring device pixel ratio.
+- Review: promoted 2026-08-21 — accepted as a Three.js-only resolution budget with required visual and performance evidence.
+
+### Ship named glTF animation clips as the runtime contract — promoted
+- Target skill: `web-3d-runtime-expert/SKILL.md`
+- Problem: A character can export with missing or incorrect animation samples, redundant keys, or ambiguous actions; the browser then has no reliable clip-selection contract and teams fall back to bespoke per-frame transforms that can pop at loop boundaries or drift from the authored pose.
+- Target / stage: Character and Web/AR / delivery and runtime QA.
+- Smallest method: In Blender’s glTF export, explicitly select the intended actions, apply sampling when unsampled animation could export incorrectly, optimize duplicate keys, and set loop clips to start at 0. In Three.js, select a named item from `gltf.animations` and drive it through one `AnimationMixer`; do not recreate the authored clip with an ad hoc transform loop.
+- Tradeoffs: Sampling can increase key count and file size; optimization and action filtering add an export contract that must be maintained; `AnimationMixer` still consumes CPU while playing. The method is for authored glTF clips and does not solve runtime retargeting or procedural animation.
+- Validation: Export a fixture containing at least two named clips; confirm clip names and durations in the browser, play each requested clip through a loop boundary without a pose pop, verify the intended rest frame, compare optimized and unoptimized animation bytes, and keep the browser console clean.
+- Evidence: [glTF 2.0 — Blender Manual](https://docs.blender.org/manual/en/latest/addons/scene_gltf2.html) and [GLTFLoader — Three.js Docs](https://threejs.org/docs/pages/GLTFLoader.html) — accessed 2026-08-21
+- Proposed skill change: For animated web/AR characters, export named actions as glTF clips: explicitly select/merge actions, use sampling when required, optimize duplicate keys, and set loop clips to start at 0. In Three.js, select a named `gltf.animations` clip and drive it through one `AnimationMixer`; verify clip names, durations, loop continuity, and exported size in browser QA.
+- Review: promoted 2026-08-21 — accepted as the animated GLB runtime contract with named-clip browser QA.
