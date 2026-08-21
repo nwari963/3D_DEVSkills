@@ -2,46 +2,63 @@
 /**
  * check-budgets.mjs
  *
- * Check a web-optimized GLB against the profile thresholds defined in
- * profiles/web-defaults.yaml.
+ * Check a web-optimized GLB against the profile thresholds.
  *
- * Measures from the GLB JSON (approximate — not runtime draw calls):
- *   - File size
- *   - Triangle count (sum of all index buffer elements / 3)
+ * Measures from GLB JSON:
+ *   - File size (MB)
+ *   - Triangle count (index buffer elements / 3, for TRIANGLES mode)
  *   - Material count
- *   - Max texture dimension
- *   - Animation clip count (must be ≥ 1 only if needed)
+ *   - Max texture dimension (from image URIs)
+ *   - Animation clip count
  *
  * Usage:
  *   node check-budgets.mjs --input fixtures/static-prop/web.glb --profile product
  */
 
-import { readFileSync, statSync } from 'fs';
+import { readFileSync, statSync, existsSync, readdirSync } from 'fs';
 import { join, basename } from 'path';
 import { fileURLToPath } from 'url';
 
-const __dirname = dirname(fileURLToPath(import.meta.url));
-const root = join(__dirname, '..');
+const root = join(new URL('.', import.meta.url).pathname.replace(/\/[^/]*$/, ''), '..');
 
 // ── Minimal YAML parser ─────────────────────────────────────────────────────
 function parseYaml(path) {
   const text = readFileSync(path, 'utf-8');
   const lines = text.split('\n');
-  const result = {};
-  let section = null;
+  const result = { profiles: {} };
+  let currentSection = null;
+  let currentProfile = null;
+
   for (const line of lines) {
     const stripped = line.trim();
     if (!stripped || stripped.startsWith('#')) continue;
     const indent = line.length - line.trimStart().length;
-    const m = stripped.match(/^(\w+):\s*(.+)$/);
-    if (m && indent === 0) {
-      section = m[1];
-      result[section] = {};
+
+    // Top-level section
+    if (indent === 0 && stripped.endsWith(':')) {
+      currentSection = stripped.slice(0, -1);
+      currentProfile = null;
+      result[currentSection] = {};
       continue;
     }
-    if (section && indent >= 2) {
-      const km = stripped.match(/^(\w+):\s*(.+)$/);
-      if (km) result[section][km[1]] = km[2];
+
+    // Profile section
+    if (currentSection === 'profiles' && indent === 2 && stripped.endsWith(':')) {
+      currentProfile = stripped.slice(0, -1);
+      result.profiles[currentProfile] = {};
+      continue;
+    }
+
+    // Profile property
+    if (currentSection === 'profiles' && currentProfile && indent === 4) {
+      const m = stripped.match(/^(\w+):\s*(.+)$/);
+      if (m) result.profiles[currentProfile][m[1]] = m[2];
+    }
+
+    // Top-level property
+    if (currentSection && indent === 2) {
+      const m = stripped.match(/^(\w+):\s*(.+)$/);
+      if (m) result[currentSection][m[1]] = m[2];
     }
   }
   return result;
@@ -50,39 +67,40 @@ function parseYaml(path) {
 // ── CLI args ────────────────────────────────────────────────────────────────
 const args = process.argv.slice(2);
 let inputFile = '';
-let profile = 'product';
+let profileName = 'product';
+
 for (let i = 0; i < args.length; i++) {
   if (args[i] === '--input' && args[i + 1]) { inputFile = args[++i]; }
-  if (args[i] === '--profile' && args[i + 1]) { profile = args[++i]; }
+  else if (args[i] === '--profile' && args[i + 1]) { profileName = args[++i]; }
 }
 
 if (!inputFile) {
-  // Default: check all fixtures/*/web.glb
-  const { readdirSync, statSync: ss } = await import('fs');
-  const { join } = await import('path');
-  const fixturesDir = join(root, 'fixtures');
-  const entries = readdirSync(fixturesDir);
+  // Default: check all web.glb files under fixtures/
+  const entries = readdirSync(join(root, 'fixtures'), { recursive: true });
   for (const entry of entries) {
-    const glb = join(fixturesDir, entry, 'web.glb');
-    if (ss(glb).isFile()) inputFile = glb; // check last one
-  }
-  if (!inputFile) {
-    console.error('No GLB to check. Pass --input or add fixtures/*/web.glb.');
-    process.exit(1);
+    const fullPath = join(root, 'fixtures', entry);
+    if (statSync(fullPath).isFile() && entry === 'web.glb') {
+      inputFile = fullPath;
+      break;
+    }
   }
 }
 
-const profileDef = parseYaml(join(root, 'profiles', 'web-defaults.yaml'));
-const p = profileDef.profiles?.[profile];
-if (!p) {
-  console.error(`Unknown profile "${profile}". Available: ${Object.keys(profileDef.profiles || {}).join(', ')}`);
+if (!inputFile || !existsSync(inputFile)) {
+  console.error('No GLB to check. Pass --input or add fixtures/*/web.glb.');
   process.exit(1);
 }
 
-// ── Parse GLB JSON ──────────────────────────────────────────────────────────
+// ── Load profile ────────────────────────────────────────────────────────────
+const profileDef = parseYaml(join(root, 'profiles', 'web-defaults.yaml'));
+const p = profileDef.profiles?.[profileName];
+if (!p) {
+  console.error(`Unknown profile "${profileName}". Available: ${Object.keys(profileDef.profiles || {}).join(', ')}`);
+  process.exit(1);
+}
+
+// ── Parse GLB ───────────────────────────────────────────────────────────────
 const glbBuffer = readFileSync(inputFile);
-// GLB header: 4 bytes magic, 4 version, 4 length, then chunks
-// First chunk must be JSON (type 0x4E4F534A = "JSON")
 let offset = 12;
 const header = new DataView(glbBuffer.buffer, glbBuffer.byteOffset, 12);
 const chunkLen = header.getUint32(4);
@@ -98,34 +116,25 @@ const gltf = JSON.parse(jsonStr);
 const fileBytes = glbBuffer.length;
 const fileMB = fileBytes / (1024 * 1024);
 
-// Triangle count: sum of all accessor counts where componentType indicates indices
 let triangleCount = 0;
 for (const mesh of gltf.meshes || []) {
-  for (const primitive of mesh.primitives || []) {
-    const count = gltf.accessors?.[primitive.indices]?.count || 0;
-    // count is number of indices; triangles = count / 3 (assuming TRIANGLES)
-    if (primitive.mode === 4) { // TRIANGLES = 4
-      triangleCount += count / 3;
-    }
+  for (const prim of mesh.primitives || []) {
+    const count = gltf.accessors?.[prim.indices]?.count || 0;
+    if (prim.mode === 4) triangleCount += count / 3; // TRIANGLES = 4
   }
 }
 
 const materialCount = gltf.materials?.length || 0;
-const textureCount = gltf.textures?.length || 0;
-let maxTextureDim = 0;
-for (const tex of gltf.textures || []) {
-  const sam = gltf.samplers?.[tex.source]?.magFilter;
-  const imgIdx = tex.source;
-  if (gltf.images?.[imgIdx]?.uri) {
-    const uri = gltf.images[imgIdx].uri;
-    const m = uri.match(/width=(\d+)/);
-    if (m) maxTextureDim = Math.max(maxTextureDim, parseInt(m[1]));
-  }
-}
-// Fallback: check bufferViews for image data (simplified)
 const animationCount = gltf.animations?.length || 0;
 
-// ── Compare against profile ────────────────────────────────────────────────
+let maxTextureDim = 0;
+for (const img of gltf.images || []) {
+  const uri = img.uri || '';
+  const m = uri.match(/width=(\d+)/);
+  if (m) maxTextureDim = Math.max(maxTextureDim, parseInt(m[1]));
+}
+
+// ── Compare against profile ─────────────────────────────────────────────────
 const maxGLB = parseFloat(p.optimized_glb_mb);
 const maxTris = parseInt(p.visible_triangles);
 const maxMats = parseInt(p.material_slots);
@@ -137,15 +146,16 @@ if (triangleCount > maxTris) failures.push(`Triangles ${Math.round(triangleCount
 if (materialCount > maxMats) failures.push(`Materials ${materialCount} > ${maxMats}`);
 if (maxTextureDim > maxTex) failures.push(`Max texture ${maxTextureDim} > ${maxTex}²`);
 
-console.log(`\nProfile: ${profile}`);
-console.log(`  GLB size:           ${fileMB.toFixed(3)} MB  (limit: ${maxGLB} MB)`);
-console.log(`  Triangles:          ${Math.round(triangleCount)}  (limit: ${maxTris})`);
-console.log(`  Materials:          ${materialCount}  (limit: ${maxMats})`);
-console.log(`  Max texture dim:    ${maxTextureDim}  (limit: ${maxTex})`);
-console.log(`  Animations:         ${animationCount}`);
+console.log(`\nProfile: ${profileName}`);
+console.log(`  File:     ${basename(inputFile)}`);
+console.log(`  GLB size: ${fileMB.toFixed(3)} MB  (limit: ${maxGLB} MB)`);
+console.log(`  Triangles: ${Math.round(triangleCount)}  (limit: ${maxTris})`);
+console.log(`  Materials: ${materialCount}  (limit: ${maxMats})`);
+console.log(`  Max tex:   ${maxTextureDim}  (limit: ${maxTex}²)`);
+console.log(`  Animations: ${animationCount}`);
 
 if (failures.length > 0) {
-  console.error(`\nFAIL (${failures.length} budget overruns):`);
+  console.error(`\nFAIL (${failures.length} budget overrun${failures.length > 1 ? 's' : ''}):`);
   for (const f of failures) console.error(`  - ${f}`);
   process.exit(1);
 }

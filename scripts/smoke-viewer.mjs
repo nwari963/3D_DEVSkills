@@ -16,12 +16,11 @@
  */
 
 import { readFileSync, existsSync, statSync } from 'fs';
-import { join, basename } from 'path';
+import { join, basename, dirname } from 'path';
 import { fileURLToPath } from 'url';
 import { spawn } from 'child_process';
 
-const __dirname = dirname(fileURLToPath(import.meta.url));
-const root = join(__dirname, '..');
+const root = join(new URL('.', import.meta.url).pathname.replace(/\/[^/]*$/, ''), '..');
 
 const args = process.argv.slice(2);
 let fixture = '';
