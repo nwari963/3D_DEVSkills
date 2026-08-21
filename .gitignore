@@ -2,13 +2,16 @@ node_modules/
 dist/
 .lighthouseci/
 coverage/
-*.glb
 *.blend
 *.exr
 *.png
 *.jpg
 *.jpeg
-!fixtures/*/web.glb
+# Ignore GLBs by default, but keep the CI fixtures.
+*.glb
 !fixtures/*/canonical.glb
+!fixtures/*/web.glb
+# Copy made by the smoke test while serving.
+examples/*/web.glb
 .cache/
 research/3d-workflows/research.sqlite

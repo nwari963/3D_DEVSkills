@@ -10,12 +10,16 @@
     "optimize:assets": "node scripts/optimize-gltf.mjs",
     "check:asset-budgets": "node scripts/check-budgets.mjs",
     "smoke:viewer": "node scripts/smoke-viewer.mjs",
-    "lighthouse:ci": "lhci autorun --config=templates/lighthouse-budget.json"
+    "lighthouse:ci": "lhci autorun --config=templates/lighthouse-budget.json",
+    "gen:hero-fixture": "python3 scripts/generate-hero-glb.py",
+    "ci": "npm run validate:assets && npm run check:asset-budgets && npm run smoke:viewer"
   },
   "devDependencies": {
     "@gltf-transform/cli": "^4.2.0",
-    "@gltf-transform/functions": "^4.2.0",
     "@gltf-transform/extensions": "^4.2.0",
-    "gltf-validator": "^2.0.0-dev.3.10"
+    "@gltf-transform/functions": "^4.2.0",
+    "gltf-validator": "^2.0.0-dev.3.10",
+    "puppeteer": "^25.8.0",
+    "three": "^0.164.0"
   }
 }
