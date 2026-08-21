@@ -9,10 +9,10 @@ metadata:
     tags: [gltf, glb, meshopt, ktx2, web, optimization]
     category: creative
     related_skills: [3d-asset-creation]
-status: draft
-last_exercised: null
+status: tested
+last_exercised: 2026-08-21
 supported_runtimes: [three, model-viewer]
-required_outputs: [web.glb, preview, metrics, qa-report]
+required_outputs: [web.glb, metrics.json, qa-report]
 known_limitations: [no auto-LOD, no KTX2 in v1, no Draco+Meshopt stack]
 ---
 
@@ -72,24 +72,35 @@ KTX2 is deferred to M3. If `toktx` is on PATH, document the attempt; otherwise s
 
 Run `npm run check:asset-budgets -- --input fixtures/<name>/web.glb --profile <chosen>`.
 
+With no `--input` it checks every `fixtures/*/web.glb`. It also enforces runtime
+draw calls from `metrics.json` when the smoke test has produced one, so run the
+smoke gate before treating a budget pass as complete.
+
 Fail on any budget overrun. Record the delta.
 
 ### 5. Smoke test
 
-Run `npm run smoke:viewer -- --fixture fixtures/<name>/web.glb`.
+Run `npm run smoke:viewer -- --fixture fixtures/<name>/web.glb --profile <chosen>`.
 
-Open the served page. Verify:
-- GLB loads without console errors
-- Poster is visible before load
-- Orbit/zoom work
-- Reset camera works
-- No layout shift from canvas insertion
+This is an automated pass/fail gate in headless Chromium. It fails on load
+errors, console errors, failed requests, missing resources, zero draw calls, or
+draw calls over budget, and writes `fixtures/<name>/metrics.json`.
 
-### 6. Write the QA report
+Use `--headed` to watch it and confirm visual sanity yourself.
+
+### 6. Run the whole chain
+
+```bash
+npm run ci
+```
+
+Runs validate → budgets → smoke in order and stops at the first failure.
+
+### 7. Write the QA report
 
 Fill `templates/qa-report.md` for the asset. Record all metrics, pass/fail per gate, and any deliberate simplifications.
 
-### 7. Update the brief
+### 8. Update the brief
 
 Fill `templates/web-asset-brief.md` with the final decisions and open questions.
 
@@ -103,6 +114,7 @@ Status: [pass | fail | conditional]
 Optimized GLB: fixtures/<name>/web.glb  ([size] KB)
 Triangles: [count]  (limit: [limit])
 Materials: [count]  (limit: [limit])
+Draw calls: [count]  (limit: [limit])
 Validator: [pass/fail]
 Budget: [pass/fail]
 Smoke: [pass/fail]

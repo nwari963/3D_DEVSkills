@@ -33,12 +33,25 @@ This roadmap is intentionally short. Milestones describe department capability, 
 
 Ordered catalog (M1 contract locked):
 
-1. `web-asset-delivery` — optimize and validate canonical GLB for web
-2. `web-product-viewer` — minimal Three.js viewer prove-out
-3. Static props (Blender family, reuse existing skill)
+1. `web-asset-delivery` — optimize and validate canonical GLB for web — **tested** (2026-08-21)
+2. `web-product-viewer` — minimal Three.js viewer prove-out — **tested** (2026-08-21)
+3. Static props (Blender family, reuse existing skill) — not started
 4. Later: `web-three-scene`, `web-performance-qa`, characters, XR
 
 Definition of done for M2: both fixtures (static prop + web hero) pass validate, optimize, budget, smoke, and Lighthouse CI.
+
+**Evidence so far:**
+
+- `fixtures/web-hero/` passes validate → optimize → budget → smoke.
+  Report: `fixtures/web-hero/qa-report.md`. Runtime: `fixtures/web-hero/metrics.json`.
+- Chain runs as `npm run ci` (validate → budgets → smoke, fails closed).
+
+**Still open before M2 can close:**
+
+- `fixtures/static-prop/` has no GLB — the two-asset-type gate is unmet.
+- The web-hero fixture is a generated placeholder, not a Blender-authored hero.
+- Lighthouse CI is written but not wired into `npm run ci`; LCP/CLS/INP unmeasured.
+- No textured asset has gone through the pipeline, so KTX2 remains unexercised.
 
 Do not build every branch at once.
 

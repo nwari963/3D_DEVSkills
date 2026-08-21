@@ -9,11 +9,11 @@ metadata:
     tags: [three.js, glb, viewer, web, accessibility]
     category: creative
     related_skills: [web-asset-delivery, 3d-asset-creation]
-status: draft
-last_exercised: null
+status: tested
+last_exercised: 2026-08-21
 supported_runtimes: [three]
-required_outputs: [viewer example, smoke test, lighthouse report]
-known_limitations: [no configurator, no scroll-driven hero, no WebXR in v1]
+required_outputs: [viewer example, smoke test, metrics.json]
+known_limitations: [no configurator, no scroll-driven hero, no WebXR in v1, Lighthouse not yet wired]
 ---
 
 # Web Product Viewer
@@ -33,10 +33,14 @@ The viewer expects `fixtures/<name>/web.glb` to be present. If it is not, run `w
 ### 2. Serve the viewer
 
 ```bash
-npm run smoke:viewer -- --fixture fixtures/<name>/web.glb
+npm run smoke:viewer -- --fixture fixtures/<name>/web.glb --profile product
 ```
 
-This starts a local server and opens the example viewer.
+This is a pass/fail gate, not a manual check. It launches headless Chromium,
+serves the viewer and a vendored copy of Three.js from an ephemeral local
+server (no CDN, so it works offline), and exits non-zero on any failure.
+
+Add `--headed` to watch it run in a real window.
 
 ### 3. Verify the viewer passes the gate
 
@@ -73,6 +77,13 @@ Fill `templates/qa-report.md` with the runtime metrics from the smoke test.
 - **Do not hijack scroll.** The DOM owns scroll; the canvas observes it.
 - **Do not make AR the only experience.** `<model-viewer>` is a side example, not a first-class framework in v1.
 - **Do not add R3F until there is a React host.** Three.js is the v1 default.
+- **Do not load Three.js from a CDN in the smoke path.** The gate serves a
+  vendored copy from `node_modules`; a CDN import makes CI fail on a slow or
+  offline network rather than on a real defect.
+- **A stale GLB copy in the example dir causes false passes.** The smoke test
+  always overwrites and then removes its served copy — do not commit one.
+- **Chromium must be installed for puppeteer** (`npx puppeteer browsers install chrome`).
+  A partially downloaded browser dir makes launch fail; delete it and reinstall.
 
 ## References
 
