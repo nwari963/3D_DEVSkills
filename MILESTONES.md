@@ -29,7 +29,7 @@ This roadmap is intentionally short. Milestones describe department capability, 
 
 ### M2 — Establish the workflow catalog
 
-**Status:** in progress
+**Status:** in progress — focused specialists authored; fixture exercises pending
 
 Ordered catalog (M1 contract locked):
 
@@ -37,6 +37,10 @@ Ordered catalog (M1 contract locked):
 2. `web-product-viewer` — minimal Three.js viewer prove-out
 3. Static props (Blender family, reuse existing skill)
 4. Later: `web-three-scene`, `web-performance-qa`, characters, XR
+
+The catalog now also includes web asset delivery and web runtime specialists. Every
+specialist remains `researched-not-exercised` until it passes its stated fixture and
+QA gates; authoring a skill is not department readiness.
 
 Definition of done for M2: both fixtures (static prop + web hero) pass validate, optimize, budget, smoke, and Lighthouse CI.
 
