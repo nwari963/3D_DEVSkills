@@ -31,22 +31,20 @@ This roadmap is intentionally short. Milestones describe department capability, 
 
 **Status:** in progress — focused specialists authored; fixture exercises pending
 
-Catalog workflow families:
+Ordered catalog (M1 contract locked):
 
-- Static props
-- Characters and deformation
-- Modular environments
-- Product and hero rendering
-- Web/AR assets
-- 3D printing
-- Animation and motion tests
-- Export and engine QA
+1. `web-asset-delivery` — optimize and validate canonical GLB for web
+2. `web-product-viewer` — minimal Three.js viewer prove-out
+3. Static props (Blender family, reuse existing skill)
+4. Later: `web-three-scene`, `web-performance-qa`, characters, XR
 
 The catalog now also includes web asset delivery and web runtime specialists. Every
 specialist remains `researched-not-exercised` until it passes its stated fixture and
 QA gates; authoring a skill is not department readiness.
 
-The interview will determine order. Do not build every branch at once.
+Definition of done for M2: both fixtures (static prop + web hero) pass validate, optimize, budget, smoke, and Lighthouse CI.
+
+Do not build every branch at once.
 
 ### M3 — Build reusable department assets
 

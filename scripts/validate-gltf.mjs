@@ -1,0 +1,80 @@
+#!/usr/bin/env node
+/**
+ * validate-gltf.mjs
+ *
+ * Validate all .glb files under fixtures/ using glTF-Validator.
+ * Fails on validator errors. Prints warnings.
+ * Fails if extensionsRequired is non-empty but not listed as supported.
+ */
+
+import { validateBytes } from 'gltf-validator';
+import { readdirSync, statSync, readFileSync, existsSync } from 'fs';
+import { join } from 'path';
+
+const root = join(new URL('.', import.meta.url).pathname.replace(/\/[^/]*$/, ''), '..');
+const fixturesDir = join(root, 'fixtures');
+
+function findGlbs(dir) {
+  const results = [];
+  for (const entry of readdirSync(dir, { recursive: true })) {
+    const fullPath = join(dir, entry);
+    if (statSync(fullPath).isFile() && entry.endsWith('.glb')) {
+      results.push(fullPath);
+    }
+  }
+  return results;
+}
+
+const glbFiles = findGlbs(fixturesDir);
+
+if (glbFiles.length === 0) {
+  console.error('No GLB files found under fixtures/. Run optimize:assets first or add fixtures.');
+  process.exit(1);
+}
+
+// Supported extensions from profile
+const profile = readFileSync(join(root, 'profiles', 'web-defaults.yaml'), 'utf-8');
+const supportedExts = new Set();
+for (const line of profile.split('\n')) {
+  const m = line.match(/^\s+(\w+):\s*\[([^\]]+)\]/);
+  if (m) for (const ext of m[2].split(',').map(s => s.trim())) supportedExts.add(ext);
+}
+
+let exitCode = 0;
+const allPromises = glbFiles.map(async (glbPath) => {
+  const relPath = glbPath.replace(root + '/', '');
+  console.log(`\nValidating: ${relPath}`);
+  try {
+    const buf = readFileSync(glbPath);
+    const result = await validateBytes(buf);
+    const errs = result.errors || [];
+    const warns = result.warnings || [];
+    const extsRequired = result.extensionsRequired || [];
+
+    for (const ext of extsRequired) {
+      if (!supportedExts.has(ext)) {
+        errs.push({ message: `Extension ${ext} is in extensionsRequired but not listed as supported in web-defaults.yaml` });
+      }
+    }
+
+    if (errs.length > 0) {
+      for (const e of errs) console.error(`  ERROR: ${e.message}`);
+      exitCode = 1;
+    }
+    if (warns.length > 0) {
+      for (const w of warns) console.log(`  WARN: ${w.message}`);
+    }
+    if (errs.length === 0 && warns.length === 0) {
+      console.log(`  OK — no errors, no warnings`);
+    }
+    console.log(`  Scenes: ${result.document?.defaultScene ? 'has default' : 'NO DEFAULT SCENE'}`);
+  } catch (err) {
+    console.error(`  FAILED: ${err.message}`);
+    exitCode = 1;
+  }
+});
+
+Promise.all(allPromises).then(() => {
+  console.log(`\nValidation complete. ${glbFiles.length} file(s). Exit code: ${exitCode}`);
+  process.exit(exitCode);
+});

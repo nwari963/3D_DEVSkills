@@ -1,0 +1,76 @@
+# Web asset budget profile
+#
+# Thresholds that scripts enforce. Override only with evidence and a recorded reason.
+# See references/gltf-web-profile.md for rationale.
+
+# ── File-size budgets (MB) ────────────────────────────────────────────────────
+profiles:
+  mobile:
+    optimized_glb_mb: 1
+    visible_triangles: 25000
+    draw_calls: 4
+    material_slots: 2
+    max_texture_dim: 1024
+  product:
+    optimized_glb_mb: 3
+    visible_triangles: 75000
+    draw_calls: 12
+    material_slots: 4
+    max_texture_dim: 2048
+  hero:
+    optimized_glb_mb: 6
+    visible_triangles: 150000
+    draw_calls: 24
+    material_slots: 6
+    max_texture_dim: 2048
+
+# ── Compression defaults ─────────────────────────────────────────────────────
+compression:
+  geometry: meshopt        # meshopt is the default; Draco is a compatibility profile only
+  textures: ktx2           # KTX2/Basis Universal; WebP is a disk-size fallback only
+  color: etc1s             # ETC1S for color/baseColor
+  data_maps: uastc         # UASTC for normal/roughness/metallic
+  draco:                   # Draco only for assets that must load in browsers without Meshopt support
+    enabled: false
+    note: >
+      Do not stack Draco and Meshopt on the same default asset.
+      Pick one runtime profile and test it.
+  ktx2_note: >
+      Meshopt-only shipping is acceptable for v1 if KTX2 tooling is unavailable.
+      Document the fallback in the QA report.
+
+# ── Lighthouse CI targets ────────────────────────────────────────────────────
+lighthouse:
+  lcp_ms: 2500
+  cls: 0.10
+  inp_ms: 200
+  accessibility: 95
+  performance: 90
+
+# ── Hard fail gates ──────────────────────────────────────────────────────────
+fail_on:
+  - validator_error
+  - missing_resource
+  - unsupported_required_extension
+  - budget
+  - missing_default_scene
+  - browser_load_failure
+  - console_error
+  - lighthouse_budget
+
+# ── Texture/material rules (enforced by optimize script) ──────────────────────
+rules:
+  no_4k_textures: true
+  no_alpha_blend_default: true
+  no_unused_animation_clips: true
+  no_hidden_high_poly_meshes: true
+  instancing_threshold: 20   # merge repeated geometry when copies >= this count
+  merge_meshes: false        # only merge when it does not destroy runtime selection
+
+# ── Supported runtimes per extension ─────────────────────────────────────────
+extensions_required:
+  EXT_meshopt_compression: [three]
+  KHR_texture_basisu: [three, model-viewer]
+  KHR_draco_mesh_compression: [three, model-viewer]   # compatibility only
+  EXT_texture_webp: [three]                            # fallback, not GPU-optimal
+  XR: [model-viewer]                                   # capability layer; never the only path

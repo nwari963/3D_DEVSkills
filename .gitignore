@@ -1,1 +1,14 @@
+node_modules/
+dist/
+.lighthouseci/
+coverage/
+*.glb
+*.blend
+*.exr
+*.png
+*.jpg
+*.jpeg
+!fixtures/*/web.glb
+!fixtures/*/canonical.glb
+.cache/
 research/3d-workflows/research.sqlite

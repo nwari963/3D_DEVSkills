@@ -63,7 +63,10 @@ Its first exercised asset was a low-topology floating koi with Eevee clay, wiref
 
 ## Current department contract
 
-- **Mission priority:** repeatable asset production from brief to validated export.
+|**Layer split:** Blender authors source BLEND + canonical uncompressed GLB. Web delivery optimizes, validates, loads, and QA-gates that GLB. Web does not replace Blender.|
+|**v1 web runtimes:** Three.js + WebGL2 (custom scenes); `<model-viewer>` (simple viewer/AR).|
+|**Next workflows:** `web-asset-delivery`, then `web-product-viewer`.|
+|**Mission priority:** repeatable asset production from brief to validated export.|
 - **First operators:** Project maintainer + Hermes.
 - **Required deployment output:** source BLEND, requested export, review previews, and QA report.
 - **Next workflow family:** static props and web/hero assets.
