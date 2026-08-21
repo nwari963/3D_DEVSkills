@@ -1,12 +1,17 @@
 # 3D DEVSkills
 
-Reusable Blender asset-creation workflow for Hermes and other SKILL.md-compatible agents.
+**Reusable, reviewable 3D workflows for building and shipping Blender assets.**
 
-## Canonical skill
+3D DEVSkills is a public 3D Department Deployment repository. It collects practical workflows, standards, and validation habits that help artists and agents move from a brief to a trustworthy 3D handoff.
 
-- [`SKILL.md`](SKILL.md) — intake, visual references, topology, UVs, materials, rendering, render passes, automatic artifact opening, interactive refinement, and export QA.
+## Start here
 
-## Workflow
+1. Read [`PROJECT.md`](PROJECT.md) for the department mission and operating model.
+2. Read [`SKILL.md`](SKILL.md) for the complete Blender asset workflow.
+3. Read [`MILESTONES.md`](MILESTONES.md) for current maturity and roadmap decisions.
+4. Use [`CONTRIBUTING.md`](CONTRIBUTING.md) before adding a workflow or changing a gate.
+
+## Core workflow
 
 ```text
 brief
@@ -19,33 +24,67 @@ brief
 → interactive refinement
 ```
 
-The skill asks what the render is for before choosing an engine or output package. It offers explicit aspect-ratio and resolution options, then automatically opens primary artifacts for review:
+Each workflow should make its decisions, artifacts, and quality checks visible. The goal is not to automate away taste; it is to remove avoidable production ambiguity.
 
-- HTML/SVG concepts in the Hermes preview pane
-- PNG/JPG/WebP renders in the Hermes preview pane
-- `.blend` scenes in the Blender GUI with Rendered shading
-- GLB/FBX/OBJ/USD/STL assets through a clean Blender import
+## Repository contents
+
+```text
+3D_DEVSkills/
+├── PROJECT.md       # Mission, scope, department model
+├── README.md        # Public entry point
+├── SKILL.md         # Canonical 3D asset-creation workflow
+├── MILESTONES.md    # Roadmap and interview decisions
+├── CONTRIBUTING.md  # Contribution and quality rules
+└── LICENSE          # MIT license
+```
+
+## Current workflow
+
+`SKILL.md` covers:
+
+- Asset intake and profile routing
+- External or Hermes-generated 2D references
+- Topology, UV, PBR, baking, and export questions
+- Render purpose, engine, pass, aspect-ratio, and resolution selection
+- Blockout and production gates
+- Automatic opening and inspection of primary artifacts
+- Interactive Blender render refinement
+- GLB/FBX/OBJ/USD/STL delivery and round-trip QA
 
 ## Render defaults
 
-- Workbench for clay and topology review
-- Eevee for interactive and fast material previews
-- Cycles for high-fidelity final work
-- PNG/JPEG for lightweight previews
-- OpenEXR for multi-layer passes and compositing
+- **Workbench** for clay and topology review
+- **Eevee** for interactive and fast material previews
+- **Cycles** for high-fidelity final work
+- **PNG/JPEG** for lightweight previews
+- **OpenEXR** for multi-layer passes and compositing
 
-## Scope boundary
+The workflow asks what the render is for before selecting a render package. It offers 1:1, 4:5, 16:9, 9:16, 2.39:1, and custom aspect ratios, plus draft, preview, standard, 4K, and custom resolution tiers.
 
-The v1 workflow intentionally does not require Blender MCP, custom add-ons, marketplace scraping, a large JSON spec, or automatic rigging libraries. Add those only when repeated projects prove the baseline insufficient.
+## Test baseline
 
-## Test run
-
-The workflow was exercised on a floating koi asset with:
+The workflow has been exercised on a floating koi asset:
 
 - 256 triangles under a 2,000-triangle budget
 - Eevee clay, wireframe, and beauty renders
 - 25,792-byte GLB export
-- clean-scene GLB round-trip import
-- validated BLEND, GLB, source script, previews, and JSON report
+- Clean-scene GLB round-trip import
+- Validated BLEND, GLB, source script, previews, and JSON report
 
 Skill version: **1.3.5**
+
+## Current direction
+
+The department is now defined around **repeatable asset production from brief to validated export**. The first operators are the project maintainer and Hermes. Every deployment should leave a source BLEND, requested export, review previews, and QA report.
+
+The next workflow family is **static props and web/hero assets**. A workflow becomes department-ready after human gate approvals, technical QA, and reuse across at least two asset types.
+
+Initial integrations stay deliberately small: Blender CLI/bpy, Hermes preview, and GLB/BLEND QA. Public releases require owner approval and semantic versioning.
+
+Success baseline: first reviewable render under 30 minutes, zero known export failures, and reuse across two asset types.
+
+## Status
+
+The foundation is public and the department contract is being formalized. The next milestone is expanding the workflow catalog without widening the integration surface prematurely.
+
+See [`MILESTONES.md`](MILESTONES.md) for the locked decisions and roadmap.
