@@ -29,20 +29,18 @@ This roadmap is intentionally short. Milestones describe department capability, 
 
 ### M2 — Establish the workflow catalog
 
-**Status:** not started
+**Status:** in progress
 
-Candidate workflow families:
+Ordered catalog (M1 contract locked):
 
-- Static props
-- Characters and deformation
-- Modular environments
-- Product and hero rendering
-- Web/AR assets
-- 3D printing
-- Animation and motion tests
-- Export and engine QA
+1. `web-asset-delivery` — optimize and validate canonical GLB for web
+2. `web-product-viewer` — minimal Three.js viewer prove-out
+3. Static props (Blender family, reuse existing skill)
+4. Later: `web-three-scene`, `web-performance-qa`, characters, XR
 
-The interview will determine order. Do not build every branch at once.
+Definition of done for M2: both fixtures (static prop + web hero) pass validate, optimize, budget, smoke, and Lighthouse CI.
+
+Do not build every branch at once.
 
 ### M3 — Build reusable department assets
 

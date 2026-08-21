@@ -58,7 +58,18 @@ Before opening a pull request:
 - [ ] Exports are validated or the limitation is documented.
 - [ ] Documentation is friendly to a new contributor.
 - [ ] No secrets, private paths, or unrelated generated files are included.
+- [ ] Web assets fail CI on validator errors and budget overruns, not only docs.
+- [ ] New web skills declare status, version, last exercised date, runtimes, outputs, limitations.
+- [ ] No new runtime (Babylon/PlayCanvas/R3F/WebGPU-only) without a recorded host-app reason.
 
 ## License
 
 Contributions are made under the repository’s MIT license.
+
+## Catalog evolution
+
+1. New workflow = new `skills/<name>/SKILL.md`. Do not grow root `SKILL.md` past Blender authoring.
+2. A skill that only routes to siblings is forbidden.
+3. Promote draft → tested after one real fixture; → department-ready after two asset types + human gate + CI green.
+4. If a script and a skill disagree, the script wins; patch the skill the same PR.
+5. Split the web tree into its own repo only when examples + runtime + release cadence outweigh authoring.

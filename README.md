@@ -20,8 +20,10 @@ brief
 → production geometry
 → surface
 → lookdev
-→ export round-trip QA
-→ interactive refinement
+|→ export round-trip QA|
+|→ web optimize|
+|→ browser smoke|
+|→ interactive refinement|
 ```
 
 Each workflow should make its decisions, artifacts, and quality checks visible. The goal is not to automate away taste; it is to remove avoidable production ambiguity.
@@ -34,8 +36,14 @@ Each workflow should make its decisions, artifacts, and quality checks visible. 
 ├── README.md        # Public entry point
 ├── SKILL.md         # Canonical 3D asset-creation workflow
 ├── MILESTONES.md    # Roadmap and interview decisions
-├── CONTRIBUTING.md  # Contribution and quality rules
-└── LICENSE          # MIT license
+|├── CONTRIBUTING.md  # Contribution and quality rules|
+|├── LICENSE          # MIT license|
+|├── profiles/        # Web asset budgets and thresholds|
+|├── skills/          # Focused workflow skills (catalog)|
+|├── scripts/         # Validation, optimize, budget, smoke|
+|├── examples/        # Runnable web viewer proofs|
+|├── fixtures/        # CI assets (static prop + web hero)|
+|└── templates/       # Briefs, QA reports, Lighthouse config|
 ```
 
 ## Current workflow
@@ -85,4 +93,6 @@ Success baseline: first reviewable render under 30 minutes, zero known export fa
 
 The foundation is public and the department contract is being formalized. The next milestone is expanding the workflow catalog without widening the integration surface prematurely.
 
-See [`MILESTONES.md`](MILESTONES.md) for the locked decisions and roadmap.
+|Web asset delivery and product viewers are in [`skills/web-asset-delivery/SKILL.md`](skills/web-asset-delivery/SKILL.md) and [`skills/web-product-viewer/SKILL.md`](skills/web-product-viewer/SKILL.md) once those skills land.|
+|
+|See [`MILESTONES.md`](MILESTONES.md) for the locked decisions and roadmap.|
