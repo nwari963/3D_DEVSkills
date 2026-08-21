@@ -29,9 +29,9 @@ This roadmap is intentionally short. Milestones describe department capability, 
 
 ### M2 — Establish the workflow catalog
 
-**Status:** not started
+**Status:** in progress — focused specialists authored; fixture exercises pending
 
-Candidate workflow families:
+Catalog workflow families:
 
 - Static props
 - Characters and deformation
@@ -41,6 +41,10 @@ Candidate workflow families:
 - 3D printing
 - Animation and motion tests
 - Export and engine QA
+
+The catalog now also includes web asset delivery and web runtime specialists. Every
+specialist remains `researched-not-exercised` until it passes its stated fixture and
+QA gates; authoring a skill is not department readiness.
 
 The interview will determine order. Do not build every branch at once.
 

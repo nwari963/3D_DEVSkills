@@ -33,6 +33,15 @@ Each workflow should make its decisions, artifacts, and quality checks visible. 
 ├── PROJECT.md       # Mission, scope, department model
 ├── README.md        # Public entry point
 ├── SKILL.md         # Canonical 3D asset-creation workflow
+├── modeling-expert/ # Focused modeling and topology specialist
+├── hard-surface-expert/ # Boolean, bevel, and hard-surface specialist
+├── web-asset-delivery-expert/ # Validated Blender-to-browser delivery
+├── web-3d-runtime-expert/ # Accessible, performant 3D viewers
+├── modular-environment-expert/ # Grid kits, reuse, and instancing
+├── product-lookdev-expert/ # Product and hero-render presentation
+├── character-deformation-expert/ # Retopology, weights, and pose QA
+├── 3d-print-expert/ # Physical-output and STL QA
+├── motion-simulation-expert/ # Bakes, caches, and replay proof
 ├── MILESTONES.md    # Roadmap and interview decisions
 ├── CONTRIBUTING.md  # Contribution and quality rules
 └── LICENSE          # MIT license
@@ -50,6 +59,35 @@ Each workflow should make its decisions, artifacts, and quality checks visible. 
 - Automatic opening and inspection of primary artifacts
 - Interactive Blender render refinement
 - GLB/FBX/OBJ/USD/STL delivery and round-trip QA
+
+`modeling-expert/SKILL.md` specializes the modeling phase:
+
+- camera-driven blockout and detail budgeting;
+- symmetry, repetition, modifiers, and procedural reuse;
+- target-specific topology and retopology decisions;
+- deterministic Blender execution and modeling QA;
+- an evidence-backed research loop that keeps new advice in review before promotion.
+
+`hard-surface-expert/SKILL.md` owns manufactured-form construction:
+
+- revision-safe Mirror, Boolean, Bevel, and normal workflows;
+- repeated mechanical components, cutters, pivots, and high/low boundaries;
+- target-view highlight QA for planes, edge radii, and Boolean cuts.
+
+## Specialist catalog
+
+All catalog specialists begin **researched-not-exercised**. They become
+department-ready only after the stated representative fixture and QA evidence exist.
+
+| Specialist | Owns |
+|---|---|
+| `web-asset-delivery-expert` | Canonical/optimized GLB, validation, budgets, browser smoke tests |
+| `web-3d-runtime-expert` | Viewer runtime choice, accessibility, fallbacks, and performance |
+| `modular-environment-expert` | Grid kits, collection reuse, instancing, and delivery boundaries |
+| `product-lookdev-expert` | Product/hero camera, lighting, preview/final rendering, and review |
+| `character-deformation-expert` | Retopology, armature boundary, test poses, and deformation QA |
+| `3d-print-expert` | Print constraints, Mesh Analysis, STL export, and re-import QA |
+| `motion-simulation-expert` | Mechanisms, caches/bakes, frame evidence, and replay QA |
 
 ## Render defaults
 
