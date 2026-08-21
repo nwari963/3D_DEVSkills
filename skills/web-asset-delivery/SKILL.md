@@ -1,7 +1,7 @@
 ---
 name: web-asset-delivery
 description: Optimize and validate a GLB for web delivery.
-version: 0.1.0
+version: 1.0.0
 author: NWARI + Hermes Agent
 license: MIT
 metadata:
@@ -13,7 +13,7 @@ status: tested
 last_exercised: 2026-08-21
 supported_runtimes: [three, model-viewer]
 required_outputs: [web.glb, metrics.json, qa-report]
-known_limitations: [no auto-LOD, no KTX2 in v1, no Draco+Meshopt stack]
+known_limitations: [no auto-LOD, KTX2 requires external ktx binary, not both Draco+Meshopt]
 ---
 
 # Web Asset Delivery
@@ -66,7 +66,18 @@ Output: `fixtures/<name>/web.glb`.
 
 Pipeline: weld → dedup → prune → Meshopt compress → quantize.
 
-KTX2 is deferred to M3. If `toktx` is on PATH, document the attempt; otherwise ship Meshopt-only and note it in the QA report.
+**Texture compression:**
+
+- **Preferred (profile default):** KTX2 (ETC1S color, UASTC normal/ORM)  
+  Requires `ktx` binary from Khronos KTX-Software (no Homebrew formula).  
+  Install from https://github.com/KhronosGroup/KTX-Software/releases
+
+- **Fallback when `ktx` absent:** WebP  
+  Cuts transfer size but **NOT GPU memory** (~1.4 MB VRAM per 512² texture unchanged).  
+  Output includes warning: `NOTE: ktx binary not found — falling back to WebP for textures.`  
+  Do not report WebP builds as satisfying texture-memory budgets.
+
+If `ktx` is on PATH, the optimizer will use it automatically.
 
 ### 4. Check budgets
 
@@ -143,3 +154,5 @@ Known simplifications: [list or "none"]
 - Budget thresholds: `profiles/web-defaults.yaml`
 - Extension support: `references/gltf-web-profile.md`
 - Browser support: `references/browser-support.md`
+- KTX2/TX install guide: `CONTRIBUTING.md#installing-ktx2-support`
+- Texture header parsing: `references/glb-embedded-texture-dims.md`

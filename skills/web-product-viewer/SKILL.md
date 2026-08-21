@@ -1,7 +1,7 @@
 ---
 name: web-product-viewer
 description: Ship a web product viewer for an optimized GLB.
-version: 0.1.0
+version: 1.0.0
 author: NWARI + Hermes Agent
 license: MIT
 metadata:
@@ -82,8 +82,10 @@ Fill `templates/qa-report.md` with the runtime metrics from the smoke test.
   offline network rather than on a real defect.
 - **A stale GLB copy in the example dir causes false passes.** The smoke test
   always overwrites and then removes its served copy — do not commit one.
-- **Chromium must be installed for puppeteer** (`npx puppeteer browsers install chrome`).
-  A partially downloaded browser dir makes launch fail; delete it and reinstall.
+- **The smoke test only checks `--fixture` or the first fixture found.** Without
+  an explicit `--fixture`, it will check all `fixtures/*/web.glb` but a broken
+  second fixture would still ship. For production releases, explicitly pass
+  `--fixture fixtures/<name>/web.glb` for each asset under test.
 
 ## References
 
