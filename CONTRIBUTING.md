@@ -73,3 +73,26 @@ Contributions are made under the repository’s MIT license.
 3. Promote draft → tested after one real fixture; → department-ready after two asset types + human gate + CI green.
 4. If a script and a skill disagree, the script wins; patch the skill the same PR.
 5. Split the web tree into its own repo only when examples + runtime + release cadence outweigh authoring.
+
+## Dependency notes
+
+**Do not run `npm audit fix --force` in this repo.**
+
+`@gltf-transform/cli` pins `sharp: ~0.34.5`, and sharp `<0.35.0` carries
+inherited libvips advisories (CVE-2026-33327/33328/35590/35591). Because the
+pin cannot reach the patched line, npm's suggested "fix" is to **downgrade the
+CLI from 4.x to 2.5.1** — losing the optimize pipeline this repo depends on.
+
+The correct fix is the `overrides` block in `package.json`:
+
+```json
+"overrides": { "sharp": "^0.35.3" }
+```
+
+This forces the patched sharp while keeping `@gltf-transform/cli` at 4.x.
+Verified: `npm audit` reports 0 vulnerabilities and `npm run ci` stays green.
+
+If you bump `@gltf-transform/cli` and it starts depending on a sharp line that
+already includes the fix, drop the override rather than carrying it forever —
+and re-run `npm run ci`, since sharp is a native binary and a bad resolution
+fails at import time, not install time.
