@@ -4,7 +4,7 @@
 
 **3D DEVSkills is a public repository of reusable 3D workflows for designing, building, rendering, validating, and delivering Blender assets.**
 
-It functions as the 3D Department Deployment layer for OTH=RCOD=: the practical operating system that turns a creative or product brief into repeatable production work, reviewable artifacts, and a clean handoff.
+It functions as a public 3D Department Deployment layer: the practical operating system that turns a creative or product brief into repeatable production work, reviewable artifacts, and a clean handoff.
 
 This project is not a gallery of isolated models. It is the department’s accumulated way of working.
 
@@ -22,7 +22,7 @@ A deployed 3D workflow should make it possible to:
 
 ## Who it serves
 
-- OTH=RCOD= studio workflows
+- Public 3D workflow development
 - Hermes and other SKILL.md-compatible agents
 - Human artists and technical artists
 - Product teams that need production-ready 3D handoffs
@@ -64,7 +64,7 @@ Its first exercised asset was a low-topology floating koi with Eevee clay, wiref
 ## Current department contract
 
 - **Mission priority:** repeatable asset production from brief to validated export.
-- **First operators:** OTH=RCOD= owner + Hermes.
+- **First operators:** Project maintainer + Hermes.
 - **Required deployment output:** source BLEND, requested export, review previews, and QA report.
 - **Next workflow family:** static props and web/hero assets.
 - **Department-ready:** human approvals, technical QA, and reuse across two asset types.

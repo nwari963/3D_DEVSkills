@@ -2,7 +2,7 @@
 
 **Reusable, reviewable 3D workflows for building and shipping Blender assets.**
 
-3D DEVSkills is the 3D Department Deployment repository for [OTH=RCOD=](https://github.com/nwari963). It collects practical workflows, standards, and validation habits that help artists and agents move from a brief to a trustworthy 3D handoff.
+3D DEVSkills is a public 3D Department Deployment repository. It collects practical workflows, standards, and validation habits that help artists and agents move from a brief to a trustworthy 3D handoff.
 
 ## Start here
 
@@ -73,7 +73,7 @@ The workflow has been exercised on a floating koi asset:
 
 ## Current direction
 
-The department is now defined around **repeatable asset production from brief to validated export**. The first operators are the OTH=RCOD= owner and Hermes. Every deployment should leave a source BLEND, requested export, review previews, and QA report.
+The department is now defined around **repeatable asset production from brief to validated export**. The first operators are the project maintainer and Hermes. Every deployment should leave a source BLEND, requested export, review previews, and QA report.
 
 The next workflow family is **static props and web/hero assets**. A workflow becomes department-ready after human gate approvals, technical QA, and reuse across at least two asset types.
 

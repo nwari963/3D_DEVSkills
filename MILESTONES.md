@@ -23,7 +23,7 @@ This roadmap is intentionally short. Milestones describe department capability, 
 **Status:** in progress — contract locked; catalog expansion is next
 
 - Confirm the department’s primary users
-- Define the first 3D production outcomes OTH=RCOD= needs
+- Define the first 3D production outcomes the department needs
 - Set the quality bar for “department-ready”
 - Decide how workflows are versioned and released
 
@@ -77,7 +77,7 @@ The interview will determine order. Do not build every branch at once.
 ## Locked interview decisions
 
 - **Mission priority:** Make asset production repeatable from brief to validated export.
-- **First operators:** OTH=RCOD= owner + Hermes.
+- **First operators:** Project maintainer + Hermes.
 - **Required deployment output:** Source BLEND, requested export, review previews, and QA report.
 - **Next workflow family:** Static props and web/hero assets.
 - **Department-ready gate:** Human approvals, technical QA, and reuse on at least two asset types.
