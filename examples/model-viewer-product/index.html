@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Model-Viewer Product</title>
+  <style>
+    body { font-family: system-ui; margin: 0; padding: 2rem; background: #111; color: #eee; }
+    model-viewer {
+      width: 100%;
+      max-width: 600px;
+      height: 400px;
+      background: #1a1a2e;
+      border-radius: 8px;
+    }
+    .fallback { display: none; color: #888; text-align: center; padding: 2rem; }
+  </style>
+  <script type="module" src="https://ajax.googleapis.com/ajax/libs/model-viewer/3.3.0/model-viewer.min.js"></script>
+</head>
+<body>
+  <h1>Product Viewer (model-viewer)</h1>
+  <p>Simple AR-capable viewer. Use for static products, not configurators.</p>
+
+  <model-viewer
+    src="web.glb"
+    alt="A 3D product model"
+    auto-rotate
+    camera-controls
+    touch-action="pan-y"
+    shadow-intensity="1"
+    poster="poster.png"
+    interaction-prompt="auto"
+  >
+    <div slot="poster" style="display:flex;align-items:center;justify-content:center;height:100%;color:#888;">
+      Loading model…
+    </div>
+    <button slot="ar-button" style="background:#4a9;border:none;color:#fff;padding:0.5rem 1rem;border-radius:4px;cursor:pointer;">
+      View in your space
+    </button>
+  </model-viewer>
+
+  <noscript>
+    <div class="fallback visible">
+      <p>Enable JavaScript or view the static poster image.</p>
+    </div>
+  </noscript>
+</body>
+</html>
