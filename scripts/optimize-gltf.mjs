@@ -24,7 +24,7 @@ function findCanons(dir) {
   const results = [];
   for (const entry of readdirSync(dir, { recursive: true })) {
     const fullPath = join(dir, entry);
-    if (statSync(fullPath).isFile() && entry === 'canonical.glb') {
+    if (statSync(fullPath).isFile() && entry.endsWith('/canonical.glb') || entry === 'canonical.glb') {
       results.push(fullPath);
     }
   }
