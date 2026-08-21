@@ -6,6 +6,7 @@ status: researched-not-exercised
 last_exercised: none
 supported_runtimes: [Blender 5.2 LTS, glTF 2.0]
 required_outputs: [source-blend, retopo-preview, test-poses, weight-report, qa-report]
+known_limitations: [no automatic rigging, no corrective-shape library, no mocap cleanup]
 author: NWARI + Hermes Agent
 license: MIT
 platforms: [linux, macos, windows]
@@ -35,7 +36,8 @@ contract, export format, and active asset variant.
 4. Define armature and parenting/weights only after the mesh’s edge flow is ready.
 5. Test the named poses at shoulder, elbow, wrist, hip, knee, ankle, neck, and every
    project-specific extreme. Fix shared topology/weights, not only the screenshot pose.
-6. Hand requested GLB/FBX output to `web-asset-delivery-expert` for export QA.
+6. Hand requested GLB output to `web-asset-delivery` for web export QA; keep FBX
+   delivery under the root workflow until a dedicated engine contract exists.
 
 ## QA
 

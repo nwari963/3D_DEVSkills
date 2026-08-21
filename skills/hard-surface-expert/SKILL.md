@@ -6,6 +6,7 @@ status: researched-not-exercised
 last_exercised: none
 supported_runtimes: [Blender 5.2 LTS, Blender CLI/bpy]
 required_outputs: [source-blend, clay-preview, wireframe-preview, hard-surface-qa]
+known_limitations: [no CAD bridge, no automatic topology repair, no custom add-on]
 author: NWARI + Hermes Agent
 license: MIT
 platforms: [linux, macos, windows]

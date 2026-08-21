@@ -6,6 +6,7 @@ status: researched-not-exercised
 last_exercised: none
 supported_runtimes: [Blender 5.2 LTS, EEVEE, Cycles]
 required_outputs: [source-blend, clay-preview, wireframe-preview, beauty-preview, render-report]
+known_limitations: [no full environment, no animation package, no compositor graph by default]
 author: NWARI + Hermes Agent
 license: MIT
 platforms: [linux, macos, windows]
@@ -50,7 +51,7 @@ only exist when downstream work needs them.
    separate.
 5. Request only Combined by default; add depth, shadow, normal, IDs, or EXR when a named
    composite/diagnostic consumer needs it.
-6. Hand web-bound models to `web-asset-delivery-expert`, not directly to a viewer.
+6. Hand web-bound models to `web-asset-delivery`, not directly to a viewer.
 
 ## QA
 

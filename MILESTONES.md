@@ -14,7 +14,7 @@ This roadmap is intentionally short. Milestones describe department capability, 
 - Render-purpose, pass, aspect-ratio, and resolution intake added
 - Automatic artifact-opening policy added
 - Interactive refinement sequence added
-- Floating koi workflow test completed with validated GLB output
+- Historical floating-koi run documented; artifacts are unavailable and are not current evidence
 
 ## Proposed milestones
 
@@ -29,7 +29,7 @@ This roadmap is intentionally short. Milestones describe department capability, 
 
 ### M2 — Establish the workflow catalog
 
-**Status:** in progress — focused specialists authored; fixture exercises pending
+**Status:** in progress — web fixtures pass executable gates; Blender handoff and KTX2 pending
 
 Ordered catalog (M1 contract locked):
 
@@ -51,7 +51,8 @@ Definition of done for M2: both fixtures (static prop + web hero) pass validate,
     Report: `fixtures/static-prop/qa-report.md`
   - `fixtures/web-hero/` — factor-only plinth, 4752 tris, 12 draw calls.
     Report: `fixtures/web-hero/qa-report.md`
-- Chain runs as `npm run ci` (validate → budgets → smoke, fails closed).
+- Chain runs as `npm run ci` (validator regression → optimize → validate → smoke
+  → budgets → Lighthouse, fails closed).
   Both budget and smoke stages iterate every fixture, not just the first.
 - Budgets are demonstrably enforceable, not decorative: under the stricter
   `mobile` profile the hero correctly FAILS on materials (3 > 2) and draw
@@ -66,8 +67,8 @@ Definition of done for M2: both fixtures (static prop + web hero) pass validate,
   (Khronos KTX-Software, no Homebrew formula). `optimize-gltf.mjs` detects its
   absence and falls back to WebP with a warning. WebP cuts transfer size but
   not GPU memory, so the profile's texture-memory intent is unmet.
-- **Lighthouse CI is written but not wired** into `npm run ci`; LCP/CLS/INP
-  remain unmeasured on every asset.
+- Lighthouse is wired into `npm run ci`; retain the latest passing output before
+  closing M2.
 - The M0 koi asset referenced above is **not in this repo** and was not found
   on this machine — it was documented but never committed.
 

@@ -31,10 +31,10 @@ Select the first area not represented by a previous `## Run — [area]` heading.
 
 1. **Construction** — `modeling-expert`, `hard-surface-expert`, or `modular-environment-expert`.
 2. **Surface** — root `SKILL.md` or `product-lookdev-expert`.
-3. **Review/render** — `product-lookdev-expert`.
-4. **Delivery** — `web-asset-delivery-expert`.
-5. **Runtime** — `web-3d-runtime-expert`.
-6. **Character** — `character-deformation-expert`.
+3. **Review/render** — `skills/product-lookdev-expert`.
+4. **Delivery** — `skills/web-asset-delivery`.
+5. **Runtime** — `skills/web-product-viewer`.
+6. **Character** — `skills/character-deformation-expert`.
 7. **Print** — `3d-print-expert`.
 8. **Motion/simulation** — `motion-simulation-expert`.
 

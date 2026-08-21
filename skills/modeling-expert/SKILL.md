@@ -2,6 +2,11 @@
 name: modeling-expert
 description: Optimize Blender modeling, topology, and procedural reuse.
 version: 0.1.1
+status: tested
+last_exercised: 2026-08-21
+supported_runtimes: [Blender 5.2 LTS, Blender CLI/bpy]
+required_outputs: [source-blend, clay-preview, wireframe-preview, modeling-qa]
+known_limitations: [no automatic retopology, no CAD tolerance guarantee, no custom add-on]
 author: NWARI + Hermes Agent
 license: MIT
 platforms: [linux, macos, windows]

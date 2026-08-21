@@ -47,4 +47,4 @@ Accessed: 2026-08-21
 
 Research findings enter `research/3d-workflows/inbox.md` as `hold`. A human must
 re-open the cited source before deciding whether to promote, hold, or reject a rule.
-Only promotion changes `hard-surface-expert/SKILL.md`.
+Only promotion changes `skills/hard-surface-expert/SKILL.md`.

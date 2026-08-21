@@ -54,7 +54,9 @@ Ask the first group as one concise batch, maximum three questions:
 
 Run `npm run validate:assets` on `fixtures/<name>/canonical.glb`.
 
-Fail on: validator errors, unsupported `extensionsRequired`, missing default scene.
+Fail on validator errors, unsupported `extensionsRequired`, or a missing default
+scene. Retain the validator result and re-import the canonical GLB into a clean
+Blender scene to inspect transforms, axes, materials, UVs, and animations.
 
 Record warnings in the brief.
 
@@ -105,7 +107,8 @@ Use `--headed` to watch it and confirm visual sanity yourself.
 npm run ci
 ```
 
-Runs validate → budgets → smoke in order and stops at the first failure.
+Runs validator regression → optimize → validate → smoke → budgets → Lighthouse
+and stops at the first failure.
 
 ### 7. Write the QA report
 

@@ -6,6 +6,7 @@ status: researched-not-exercised
 last_exercised: none
 supported_runtimes: [Blender 5.2 LTS, Geometry Nodes]
 required_outputs: [source-blend, cache-or-bake, preview, replay-check, qa-report]
+known_limitations: [Blender-version-sensitive caches, no physics library, no render farm]
 author: NWARI + Hermes Agent
 license: MIT
 platforms: [linux, macos, windows]

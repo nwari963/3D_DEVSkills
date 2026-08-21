@@ -6,6 +6,7 @@ status: researched-not-exercised
 last_exercised: none
 supported_runtimes: [Blender 5.2 LTS, glTF 2.0]
 required_outputs: [source-blend, kit-spec, layout-preview, export, qa-report]
+known_limitations: [no universal asset library, no forced Geometry Nodes, bounded realization only]
 author: NWARI + Hermes Agent
 license: MIT
 platforms: [linux, macos, windows]
@@ -47,7 +48,7 @@ Keep a kit collection separate from layout collections.
    much slower for complex layouts.
 5. At a realization/export boundary, report evaluated count, delivered triangles,
    materials, UVs, dimensions, and active collection.
-6. Hand requested GLB output to `web-asset-delivery-expert` for final delivery QA.
+6. Hand requested GLB output to `web-asset-delivery` for final delivery QA.
 
 ## QA
 

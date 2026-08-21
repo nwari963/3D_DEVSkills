@@ -52,14 +52,18 @@ A deployed 3D workflow should make it possible to:
 
 ## Current foundation
 
-The repository currently ships the `3d-asset-creation` workflow. It covers:
+The root `3d-asset-creation` workflow owns lifecycle and gates. Focused
+specialists live under `skills/` and own only their named bottlenecks. The root
+workflow covers:
 
 ```text
 intake → references → brief → blockout → production → surface
 → lookdev → export QA → interactive refinement
 ```
 
-Its first exercised asset was a low-topology floating koi with Eevee clay, wireframe, and beauty outputs plus a validated GLB export.
+The historical floating-koi run is not committed and is not accepted as current
+repository evidence. Current script-generated fixtures prove the web tools only;
+Blender-authored handoffs remain required for M2.
 
 ## Current department contract
 

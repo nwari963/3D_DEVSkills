@@ -98,7 +98,8 @@ Lighthouse targets:
 ```text
 LCP ≤ 2500 ms
 CLS ≤ 0.10
-INP target ≤ 200 ms
+TBT ≤ 200 ms in Lighthouse CI
+INP field target ≤ 200 ms when real-user monitoring exists
 Accessibility ≥ 95
 Performance ≥ 90
 Best practices ≥ 90
@@ -129,8 +130,9 @@ Fail on:
 - console error;
 - Lighthouse budget failure.
 
-Accessibility, performance, and best-practice Lighthouse assertions must be
-errors, not warnings.
+Accessibility, performance, best-practice, LCP, CLS, and TBT Lighthouse
+assertions must be errors, not warnings. INP remains a field metric; do not
+invent it from a no-interaction lab run.
 
 ## Blender handoff gate for M2
 

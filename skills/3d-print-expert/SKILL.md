@@ -6,6 +6,7 @@ status: researched-not-exercised
 last_exercised: none
 supported_runtimes: [Blender 5.2 LTS, STL]
 required_outputs: [source-blend, mesh-analysis-evidence, stl-export, reimport-preview, qa-report]
+known_limitations: [no support generation, no physical strength guarantee, slicer validation remains external]
 author: NWARI + Hermes Agent
 license: MIT
 platforms: [linux, macos, windows]
