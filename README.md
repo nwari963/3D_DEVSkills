@@ -79,6 +79,8 @@ The workflow has been exercised on a floating koi asset:
 - Clean-scene GLB round-trip import
 - Validated BLEND, GLB, source script, previews, and JSON report
 
+Skill version: **1.3.5**
+
 ## Current direction
 
 The department is now defined around **repeatable asset production from brief to validated export**. The first operators are the project maintainer and Hermes. Every deployment should leave a source BLEND, requested export, review previews, and QA report.

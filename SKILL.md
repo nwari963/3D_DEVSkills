@@ -1,7 +1,7 @@
 ---
 name: 3d-asset-creation
 description: Use when creating or interactively refining a Blender asset.
-version: 1.3.0
+version: 1.3.5
 author: NWARI + Hermes Agent
 license: MIT
 metadata:
@@ -126,7 +126,9 @@ Ask:
 - Is high-to-low baking required? Which maps?
 - Are decals baked, projected, or separate geometry?
 
-Default game prop: one 0–1 UV layout and one 2048² PBR set: base color, metallic, roughness, normal, AO.
+Default game prop: one 0–1 UV layout and one 2048² PBR set: base color, metallic, roughness, normal, AO. Keep a single 0–1 layout unless materially different surface-importance needs make multiple texture resolutions worthwhile; then use UDIMs and record tile indices, texture resolutions, and downstream support in delivery QA.
+
+Before any bake, verify the mesh has the required UV map and an explicit active Image Texture node with a destination image (or Color Attribute); after baking, inspect the written map on the low-poly asset and report the target image and bake settings.
 
 ### Lookdev and rendering
 
@@ -203,6 +205,8 @@ Do not enable every pass by default. Use the smallest package that answers the d
 
 Use PNG/JPEG for lightweight previews and ordinary beauty images. Use OpenEXR when retaining multi-layer view-layer passes or handing images to a compositing workflow; Blender can save rendered view layers and passes as a multi-layer OpenEXR. Color management controls how the rendered image is transformed when saved, so record the view transform/exposure intent with the render package.
 
+For an Eevee compositing package that needs depth of field or motion blur, choose before rendering: keep native effects in Combined, or use a post path with Combined, Depth, and Vector passes plus Defocus/Vector Blur. Disable native motion blur when the Vector pass is required; inspect moving edge and occlusion artifacts, then split foreground/background render layers only if the test frame needs it.
+
 Technical previews remain required:
 
 ```text
@@ -259,6 +263,8 @@ primary forms → secondary forms → tertiary detail
 
 Use controlled bevels/sensible normals for hard surface. Keep separate moving objects separate. Retopologize and test deformation before material polish for characters.
 
+For repeated or parameterized modules, keep Geometry Nodes object/collection inputs instanced through layout. Realize instances only when an operation or export needs real mesh data; then validate the evaluated count and the realized mesh’s dimensions, materials, UVs, and triangle count. Do not add this setup for a single hand-tuned hero prop.
+
 ### Gate C — Surface
 
 UV unwrap, create material slots, bake only needed maps, and build flat/PBR materials. Inspect stretching, seam placement, texel density, and bake artifacts.
@@ -284,6 +290,7 @@ Before calling an asset complete, verify:
 ```text
 - source BLEND saved
 - requested export exists
+- for GLB/glTF: Khronos Validator JSON report retained, referenced resources validated, and zero errors; warnings triaged against the target runtime
 - export re-imports into a clean scene when supported
 - dimensions, axes, and origin preserved
 - transforms applied

@@ -11,3 +11,4 @@ coverage/
 !fixtures/*/web.glb
 !fixtures/*/canonical.glb
 .cache/
+research/3d-workflows/research.sqlite
