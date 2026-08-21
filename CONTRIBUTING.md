@@ -92,6 +92,44 @@ The correct fix is the `overrides` block in `package.json`:
 This forces the patched sharp while keeping `@gltf-transform/cli` at 4.x.
 Verified: `npm audit` reports 0 vulnerabilities and `npm run ci` stays green.
 
+## Installing KTX2 support
+
+KTX2/Basis Universal texture compression is the profile default but requires
+the external `ktx` binary from Khronos KTX-Software. There is no Homebrew
+formula for it.
+
+**Quick install (macOS universal binary):**
+
+```bash
+# Get latest release tag
+VERSION=$(curl -s github.com/repos/KhronosGroup/KTX-Software/releases/latest | grep -oP '"tag_name": "\K[^"]+')
+echo "Latest: $VERSION"
+
+# Download and extract the macOS universal binary
+curl -sL "https://github.com/KhronosGroup/KTX-Software/releases/download/${VERSION}/KTX-Software-${VERSION}-macOS-universal.tar.gz" | tar xz
+
+# Add the ktx executable to PATH (or move it)
+export PATH="$(pwd)/bin:$PATH"
+ktx --version
+```
+
+**Verify KTX2 works:**
+
+```bash
+npx gltf-transform etc1s input.glb output.glb
+# Should show: texture compression enabled (KTX2)
+```
+
+**When ktx is absent, WebP is the fallback.** The optimizer prints:
+
+```
+NOTE: `ktx` binary not found — falling back to WebP for textures.
+      WebP reduces file size but not GPU memory; KTX2 is the real VRAM path.
+```
+
+Do not report a WebP build as satisfying the profile's texture-memory budget;
+GPU memory is unchanged by WebP compression.
+
 If you bump `@gltf-transform/cli` and it starts depending on a sharp line that
 already includes the fix, drop the override rather than carrying it forever —
 and re-run `npm run ci`, since sharp is a native binary and a bad resolution
