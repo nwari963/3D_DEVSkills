@@ -17,9 +17,10 @@
 | Validator errors | 0 | 0 | pass |
 | Validator warnings | 0 | 0 | pass |
 | Draw calls (runtime) | 1 | 4 | pass |
-| LCP | not measured | ≤ 2.5s | Lighthouse not wired |
-| CLS | not measured | ≤ 0.10 | Lighthouse not wired |
-| INP | not measured | ≤ 200ms | Lighthouse not wired |
+| LCP | see latest Lighthouse output | ≤ 2.5s | CI gate |
+| CLS | see latest Lighthouse output | ≤ 0.10 | CI gate |
+| TBT | see latest Lighthouse output | ≤ 200ms | CI gate |
+| INP | not measured | ≤ 200ms | field target |
 
 Canonical → optimized: 35.1 KB → 13.2 KB (Meshopt geometry + WebP textures).
 

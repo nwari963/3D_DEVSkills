@@ -120,11 +120,11 @@ def add_cylinder(cx, cy, cz, radius, height, segs, mat_idx):
         nz = math.sin(ang)
         # bottom
         positions.extend([cx + radius*nx, cy - hh, cz + radius*nz])
-        normals.extend([nx, -1, nz])
+        normals.extend([nx, 0, nz])
         uvs.extend([i / segs, 0.0])
         # top
         positions.extend([cx + radius*nx, cy + hh, cz + radius*nz])
-        normals.extend([nx, 1, nz])
+        normals.extend([nx, 0, nz])
         uvs.extend([i / segs, 1.0])
 
     # Cap centers

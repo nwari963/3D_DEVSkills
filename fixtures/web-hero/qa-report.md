@@ -17,9 +17,10 @@
 | Validator errors | 0 | 0 | pass |
 | Validator warnings | 0 | 0 | pass |
 | Draw calls (runtime) | 12 | 12 | pass (at limit) |
-| LCP | not measured | ≤ 2.5s | Lighthouse not yet wired |
-| CLS | not measured | ≤ 0.10 | Lighthouse not yet wired |
-| INP | not measured | ≤ 200ms | Lighthouse not yet wired |
+| LCP | see latest Lighthouse output | ≤ 2.5s | CI gate |
+| CLS | see latest Lighthouse output | ≤ 0.10 | CI gate |
+| TBT | see latest Lighthouse output | ≤ 200ms | CI gate |
+| INP | not measured | ≤ 200ms | field target |
 
 Canonical → optimized: 14.63 KB → 4.77 KB via Meshopt (67% reduction).
 
@@ -40,8 +41,8 @@ Runtime metrics recorded in `fixtures/web-hero/metrics.json`.
   exercised. Texture budgets report 0 and are not meaningfully tested.
 - **KTX2 deferred to M3.** Optimization is Meshopt-only; `--texture-compress` is
   off. Documented in `profiles/web-defaults.yaml`.
-- **Lighthouse not yet run.** LCP/CLS/INP columns are unmeasured; the
-  `lighthouse:ci` script exists but is not part of `npm run ci`.
+- Lighthouse is part of `npm run ci`; retain the latest passing output with a
+  release package rather than treating this historical report as fresh evidence.
 
 ## Known limitations
 
