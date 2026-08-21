@@ -159,10 +159,62 @@ for (const target of targets) {
   const materialCount = gltf.materials?.length || 0;
   const animationCount = gltf.animations?.length || 0;
 
+  // Texture dimensions. Images are usually embedded in the GLB binary chunk
+  // rather than carrying a URI, so read the real dimensions out of each image
+  // header. A regex over `uri` reports 0 for every embedded texture, which
+  // would make the texture budget silently unenforceable.
+  const binChunkStart = 20 + chunkLen + ((4 - (chunkLen % 4)) % 4);
+  let binOffset = null;
+  if (binChunkStart + 8 <= glbBuffer.length) {
+    const binType = view.getUint32(binChunkStart + 4, true);
+    if (binType === 0x004E4942) binOffset = binChunkStart + 8; // 'BIN'
+  }
+
+  function imageDims(buf) {
+    // PNG: 8-byte signature, then IHDR with width/height as big-endian uint32.
+    if (buf.length >= 24 && buf[0] === 0x89 && buf[1] === 0x50) {
+      return [buf.readUInt32BE(16), buf.readUInt32BE(20)];
+    }
+    // WebP (VP8L / VP8 / VP8X) — RIFF container.
+    if (buf.length >= 30 && buf.toString('ascii', 0, 4) === 'RIFF'
+        && buf.toString('ascii', 8, 12) === 'WEBP') {
+      const fourcc = buf.toString('ascii', 12, 16);
+      if (fourcc === 'VP8X') {
+        return [1 + buf.readUIntLE(24, 3), 1 + buf.readUIntLE(27, 3)];
+      }
+      if (fourcc === 'VP8L') {
+        const b = buf.readUInt32LE(21);
+        return [1 + (b & 0x3FFF), 1 + ((b >> 14) & 0x3FFF)];
+      }
+      if (fourcc === 'VP8 ') {
+        return [buf.readUInt16LE(26) & 0x3FFF, buf.readUInt16LE(28) & 0x3FFF];
+      }
+    }
+    // KTX2: 12-byte identifier, then vkFormat, typeSize, pixelWidth/Height.
+    if (buf.length >= 28 && buf[0] === 0xAB && buf.toString('ascii', 1, 4) === 'KTX') {
+      return [buf.readUInt32LE(20), buf.readUInt32LE(24)];
+    }
+    return null;
+  }
+
   let maxTextureDim = 0;
+  let undetectedTextures = 0;
   for (const img of gltf.images || []) {
-    const m = (img.uri || '').match(/width=(\d+)/);
-    if (m) maxTextureDim = Math.max(maxTextureDim, parseInt(m[1]));
+    let dims = null;
+
+    if (img.bufferView != null && binOffset != null) {
+      const bv = gltf.bufferViews?.[img.bufferView];
+      if (bv) {
+        const start = binOffset + (bv.byteOffset || 0);
+        dims = imageDims(glbBuffer.subarray(start, start + bv.byteLength));
+      }
+    } else if (img.uri) {
+      const m = img.uri.match(/width=(\d+)/);
+      if (m) dims = [parseInt(m[1]), parseInt(m[1])];
+    }
+
+    if (dims) maxTextureDim = Math.max(maxTextureDim, dims[0], dims[1]);
+    else undetectedTextures++;
   }
 
   // Runtime draw calls, when the smoke test has recorded them.
@@ -173,12 +225,17 @@ for (const target of targets) {
   }
   const maxDrawCalls = p.draw_calls ? parseInt(p.draw_calls) : null;
 
+  const textureTotal = gltf.images?.length || 0;
+
   // ── Compare ───────────────────────────────────────────────────────────────
   const failures = [];
   if (fileMB > maxGLB) failures.push(`GLB size ${fileMB.toFixed(2)} MB > ${maxGLB} MB`);
   if (triangleCount > maxTris) failures.push(`Triangles ${Math.round(triangleCount)} > ${maxTris}`);
   if (materialCount > maxMats) failures.push(`Materials ${materialCount} > ${maxMats}`);
   if (maxTextureDim > maxTex) failures.push(`Max texture ${maxTextureDim} > ${maxTex}²`);
+  if (undetectedTextures > 0) {
+    failures.push(`${undetectedTextures} texture(s) with unreadable dimensions — cannot verify budget`);
+  }
   if (drawCalls != null && maxDrawCalls != null && drawCalls > maxDrawCalls) {
     failures.push(`Draw calls ${drawCalls} > ${maxDrawCalls}`);
   }
@@ -187,7 +244,7 @@ for (const target of targets) {
   console.log(`    GLB size:   ${fileMB.toFixed(3)} MB  (limit: ${maxGLB} MB)`);
   console.log(`    Triangles:  ${Math.round(triangleCount)}  (limit: ${maxTris})`);
   console.log(`    Materials:  ${materialCount}  (limit: ${maxMats})`);
-  console.log(`    Max tex:    ${maxTextureDim}  (limit: ${maxTex}²)`);
+  console.log(`    Max tex:    ${textureTotal === 0 ? 'none' : `${maxTextureDim}`}  (limit: ${maxTex}²)${undetectedTextures ? `  [${undetectedTextures} undetected]` : ''}`);
   console.log(`    Animations: ${animationCount}`);
   console.log(`    Draw calls: ${drawCalls != null ? `${drawCalls}  (limit: ${maxDrawCalls ?? 'n/a'})` : 'not measured — run smoke:viewer'}`);
 

@@ -42,17 +42,28 @@ for (let i = 0; i < args.length; i++) {
   else if (args[i] === '--headed') headed = true;
 }
 
-// ── Resolve fixture ──────────────────────────────────────────────────────────
-if (!fixture) {
+// ── Resolve fixtures ─────────────────────────────────────────────────────────
+// With no --fixture, smoke EVERY fixtures/<name>/web.glb. Testing only the
+// first one lets a broken second asset ship green.
+let fixtures = [];
+if (fixture) {
+  fixtures = [fixture];
+} else {
   const fixturesDir = join(root, 'fixtures');
-  for (const entry of readdirSync(fixturesDir)) {
+  for (const entry of readdirSync(fixturesDir).sort()) {
     const glb = join(fixturesDir, entry, 'web.glb');
-    if (existsSync(glb)) { fixture = glb; break; }
+    if (existsSync(glb)) fixtures.push(glb);
   }
 }
-if (!fixture || !existsSync(fixture)) {
+if (fixtures.length === 0) {
   console.error('FAIL: no fixture GLB found. Run optimize:assets or pass --fixture.');
   process.exit(1);
+}
+for (const f of fixtures) {
+  if (!existsSync(f)) {
+    console.error(`FAIL: no such fixture: ${f}`);
+    process.exit(1);
+  }
 }
 
 // ── Resolve viewer ───────────────────────────────────────────────────────────
@@ -97,17 +108,11 @@ const MIME = {
   '.wasm': 'application/wasm',
 };
 
-// Serve the GLB from the viewer dir without polluting the repo permanently.
-// Always overwrite: a stale copy from an earlier run would silently make the
-// test pass against the wrong asset.
-const glbName = basename(fixture);
-const servedGlb = join(viewer, glbName);
-const preexisting = existsSync(servedGlb);
-copyFileSync(fixture, servedGlb);
-const copiedGlb = !preexisting;
+// Track GLB copies made into the viewer dir so they can be removed on exit.
+const servedCopies = [];
 
 // Any path the server could not resolve — surfaced in the report.
-const missing = [];
+let missing = [];
 
 const server = createServer((req, res) => {
   const urlPath = decodeURIComponent(req.url.split('?')[0]);
@@ -136,18 +141,16 @@ const server = createServer((req, res) => {
 
 function cleanup() {
   try { server.close(); } catch {}
-  if (copiedGlb) { try { unlinkSync(servedGlb); } catch {} }
+  for (const p of servedCopies) { try { unlinkSync(p); } catch {} }
 }
 
 const port = await new Promise((resolve) => {
   server.listen(0, '127.0.0.1', () => resolve(server.address().port));
 });
 
-const url = `http://127.0.0.1:${port}/?glb=${encodeURIComponent(glbName)}`;
-console.log(`Fixture: ${fixture.replace(root + '/', '')}`);
 console.log(`Viewer:  ${viewer.replace(root + '/', '')}`);
 console.log(`Profile: ${profileName}${drawCallBudget ? ` (draw-call limit ${drawCallBudget})` : ''}`);
-console.log(`Serving: ${url}\n`);
+console.log(`Fixtures: ${fixtures.length}\n`);
 
 // ── Drive a real browser ─────────────────────────────────────────────────────
 let puppeteer;
@@ -159,83 +162,105 @@ try {
   process.exit(1);
 }
 
-const consoleErrors = [];
-const pageErrors = [];
-const failedRequests = [];
-
 const browser = await puppeteer.launch({
   headless: !headed,
   args: ['--no-sandbox', '--disable-setuid-sandbox', '--use-gl=swiftshader', '--enable-unsafe-swiftshader'],
 });
 
 let exitCode = 0;
+
 try {
-  const page = await browser.newPage();
-  await page.setViewport({ width: 1280, height: 800 });
+  for (const fx of fixtures) {
+    const rel = fx.replace(root + '/', '');
+    console.log(`── ${rel}`);
 
-  page.on('console', (msg) => {
-    if (msg.type() === 'error') consoleErrors.push(msg.text());
-  });
-  page.on('pageerror', (err) => pageErrors.push(err.message));
-  page.on('requestfailed', (req) => {
-    failedRequests.push(`${req.url()} — ${req.failure()?.errorText || 'failed'}`);
-  });
+    // Serve this GLB from the viewer dir. Always overwrite: a stale copy from
+    // an earlier run would silently make the test pass against another asset.
+    const glbName = basename(fx);
+    const servedGlb = join(viewer, glbName);
+    if (!existsSync(servedGlb)) servedCopies.push(servedGlb);
+    copyFileSync(fx, servedGlb);
 
-  await page.goto(url, { waitUntil: 'load', timeout: 30000 });
+    // Per-fixture collectors.
+    missing = [];
+    const consoleErrors = [];
+    const pageErrors = [];
+    const failedRequests = [];
 
-  // Wait for the viewer to report loaded or error.
-  await page.waitForFunction(
-    () => window.__viewerState && (window.__viewerState.loaded || window.__viewerState.error),
-    { timeout: 30000 }
-  ).catch(() => {});
+    const url = `http://127.0.0.1:${port}/?glb=${encodeURIComponent(glbName)}`;
+    const page = await browser.newPage();
+    await page.setViewport({ width: 1280, height: 800 });
 
-  // Let a few frames render so renderer.info is populated.
-  await new Promise((r) => setTimeout(r, 1200));
+    page.on('console', (msg) => {
+      if (msg.type() === 'error') consoleErrors.push(msg.text());
+    });
+    page.on('pageerror', (err) => pageErrors.push(err.message));
+    page.on('requestfailed', (req) => {
+      failedRequests.push(`${req.url()} — ${req.failure()?.errorText || 'failed'}`);
+    });
 
-  const state = await page.evaluate(() => window.__viewerState || null);
+    const checks = [];
+    const add = (ok, label, detail = '') => {
+      checks.push({ ok, label, detail });
+      if (!ok) exitCode = 1;
+    };
 
-  // ── Report ────────────────────────────────────────────────────────────────
-  const checks = [];
-  const add = (ok, label, detail = '') => { checks.push({ ok, label, detail }); if (!ok) exitCode = 1; };
+    let state = null;
+    try {
+      await page.goto(url, { waitUntil: 'load', timeout: 30000 });
 
-  add(!!state, 'viewer initialized', state ? '' : 'window.__viewerState missing');
-  add(!!state?.loaded, 'GLB loaded', state?.error ? `error: ${state.error}` : (state?.loaded ? '' : 'never reached loaded state'));
-  add(consoleErrors.length === 0, 'no console errors', consoleErrors.slice(0, 3).join(' | '));
-  add(pageErrors.length === 0, 'no uncaught page errors', pageErrors.slice(0, 3).join(' | '));
-  add(failedRequests.length === 0, 'no failed requests', failedRequests.slice(0, 3).join(' | '));
-  add(missing.length === 0, 'no missing resources', missing.slice(0, 5).join(' | '));
+      // Wait for the viewer to report loaded or error.
+      await page.waitForFunction(
+        () => window.__viewerState && (window.__viewerState.loaded || window.__viewerState.error),
+        { timeout: 30000 }
+      ).catch(() => {});
 
-  const m = state?.metrics;
-  if (m) {
-    add(m.drawCalls > 0, 'renderer produced draw calls', `${m.drawCalls}`);
-    if (drawCallBudget != null) {
-      add(m.drawCalls <= drawCallBudget, `draw calls within ${profileName} budget`,
-          `${m.drawCalls} / ${drawCallBudget}`);
+      // Let a few frames render so renderer.info is populated.
+      await new Promise((r) => setTimeout(r, 1200));
+      state = await page.evaluate(() => window.__viewerState || null);
+    } catch (err) {
+      add(false, 'page loaded', err.message);
     }
-  } else {
-    add(false, 'runtime metrics captured', 'no metrics reported');
-  }
 
-  for (const c of checks) {
-    console.log(`  ${c.ok ? 'PASS' : 'FAIL'}  ${c.label}${c.detail ? `  (${c.detail})` : ''}`);
-  }
+    add(!!state, 'viewer initialized', state ? '' : 'window.__viewerState missing');
+    add(!!state?.loaded, 'GLB loaded',
+        state?.error ? `error: ${state.error}` : (state?.loaded ? '' : 'never reached loaded state'));
+    add(consoleErrors.length === 0, 'no console errors', consoleErrors.slice(0, 3).join(' | '));
+    add(pageErrors.length === 0, 'no uncaught page errors', pageErrors.slice(0, 3).join(' | '));
+    add(failedRequests.length === 0, 'no failed requests', failedRequests.slice(0, 3).join(' | '));
+    add(missing.length === 0, 'no missing resources', missing.slice(0, 5).join(' | '));
 
-  if (m) {
-    console.log(`\nRuntime metrics:`);
-    console.log(`  draw calls: ${m.drawCalls}`);
-    console.log(`  triangles:  ${m.triangles}`);
-    console.log(`  textures:   ${m.textures}`);
-    console.log(`  geometries: ${m.geometries}`);
-    console.log(`  frame:      ${m.frameMs}ms`);
+    const m = state?.metrics;
+    if (m) {
+      add(m.drawCalls > 0, 'renderer produced draw calls', `${m.drawCalls}`);
+      if (drawCallBudget != null) {
+        add(m.drawCalls <= drawCallBudget, `draw calls within ${profileName} budget`,
+            `${m.drawCalls} / ${drawCallBudget}`);
+      }
+    } else {
+      add(false, 'runtime metrics captured', 'no metrics reported');
+    }
 
-    const metricsPath = join(dirname(fixture), 'metrics.json');
-    writeFileSync(metricsPath, JSON.stringify({
-      fixture: basename(fixture),
-      profile: profileName,
-      capturedAt: new Date().toISOString(),
-      ...m,
-    }, null, 2) + '\n');
-    console.log(`\nWrote ${metricsPath.replace(root + '/', '')}`);
+    for (const c of checks) {
+      console.log(`  ${c.ok ? 'PASS' : 'FAIL'}  ${c.label}${c.detail ? `  (${c.detail})` : ''}`);
+    }
+
+    if (m) {
+      console.log(`  metrics: ${m.drawCalls} draw calls, ${m.triangles} tris, ` +
+                  `${m.textures} textures, ${m.geometries} geometries, ${m.frameMs}ms`);
+
+      const metricsPath = join(dirname(fx), 'metrics.json');
+      writeFileSync(metricsPath, JSON.stringify({
+        fixture: basename(fx),
+        profile: profileName,
+        capturedAt: new Date().toISOString(),
+        ...m,
+      }, null, 2) + '\n');
+      console.log(`  wrote ${metricsPath.replace(root + '/', '')}`);
+    }
+
+    console.log('');
+    await page.close();
   }
 } catch (err) {
   console.error(`\nFAIL: ${err.message}`);
@@ -245,5 +270,7 @@ try {
   cleanup();
 }
 
-console.log(exitCode === 0 ? '\nSmoke test PASSED.' : '\nSmoke test FAILED.');
+console.log(exitCode === 0
+  ? `Smoke test PASSED — ${fixtures.length} fixture(s).`
+  : 'Smoke test FAILED.');
 process.exit(exitCode);

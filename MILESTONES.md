@@ -42,16 +42,30 @@ Definition of done for M2: both fixtures (static prop + web hero) pass validate,
 
 **Evidence so far:**
 
-- `fixtures/web-hero/` passes validate → optimize → budget → smoke.
-  Report: `fixtures/web-hero/qa-report.md`. Runtime: `fixtures/web-hero/metrics.json`.
+- Both fixtures pass validate → optimize → budget → smoke:
+  - `fixtures/static-prop/` — textured crate, 3 × 512² maps, 1 draw call.
+    Report: `fixtures/static-prop/qa-report.md`
+  - `fixtures/web-hero/` — factor-only plinth, 4752 tris, 12 draw calls.
+    Report: `fixtures/web-hero/qa-report.md`
 - Chain runs as `npm run ci` (validate → budgets → smoke, fails closed).
+  Both budget and smoke stages iterate every fixture, not just the first.
+- Budgets are demonstrably enforceable, not decorative: under the stricter
+  `mobile` profile the hero correctly FAILS on materials (3 > 2) and draw
+  calls (12 > 4).
 
 **Still open before M2 can close:**
 
-- `fixtures/static-prop/` has no GLB — the two-asset-type gate is unmet.
-- The web-hero fixture is a generated placeholder, not a Blender-authored hero.
-- Lighthouse CI is written but not wired into `npm run ci`; LCP/CLS/INP unmeasured.
-- No textured asset has gone through the pipeline, so KTX2 remains unexercised.
+- **Neither fixture is Blender-authored.** Both are script-generated, so the
+  Blender → canonical GLB → web handoff that this layer exists to serve has
+  never actually been run. The two-asset-type gate is met mechanically only.
+- **KTX2 is still unexercised.** It requires the external `ktx` binary
+  (Khronos KTX-Software, no Homebrew formula). `optimize-gltf.mjs` detects its
+  absence and falls back to WebP with a warning. WebP cuts transfer size but
+  not GPU memory, so the profile's texture-memory intent is unmet.
+- **Lighthouse CI is written but not wired** into `npm run ci`; LCP/CLS/INP
+  remain unmeasured on every asset.
+- The M0 koi asset referenced above is **not in this repo** and was not found
+  on this machine — it was documented but never committed.
 
 Do not build every branch at once.
 

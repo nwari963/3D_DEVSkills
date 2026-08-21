@@ -41,27 +41,49 @@ if (canons.length === 0) {
 // Try CLI first (preferred — handles everything including texture compression)
 const cliAvailable = existsSync(join(root, 'node_modules', '.bin', 'gltf-transform'));
 
+if (!cliAvailable) {
+  console.error('gltf-transform CLI not found. Run: npm install');
+  process.exit(1);
+}
+
+// KTX2 (the profile default for textures) requires the external `ktx` binary
+// from Khronos KTX-Software. When it is absent we fall back to WebP, which
+// shrinks transfer size but NOT GPU memory — so the fallback is reported
+// loudly rather than passing silently as if the profile were satisfied.
+let ktxAvailable = false;
+try {
+  execSync('command -v ktx', { stdio: 'pipe' });
+  ktxAvailable = true;
+} catch {
+  ktxAvailable = false;
+}
+
+const textureMode = ktxAvailable ? 'ktx2' : 'webp';
+if (!ktxAvailable) {
+  console.log('NOTE: `ktx` binary not found — falling back to WebP for textures.');
+  console.log('      WebP reduces file size but not GPU memory; KTX2 is the real');
+  console.log('      VRAM path. Install KTX-Software to satisfy the profile:');
+  console.log('      https://github.com/KhronosGroup/KTX-Software/releases');
+}
+
 for (const canonical of canons) {
   const relPath = canonical.replace(root + '/', '');
   const outPath = canonical.replace('canonical.glb', 'web.glb');
   console.log(`\nOptimizing: ${relPath}`);
 
   try {
-    if (cliAvailable) {
-      // Use CLI: optimize with meshopt, no texture compression (KTX2 deferred)
-      const cmd = `npx gltf-transform optimize "${canonical}" "${outPath}" --compress meshopt --flatten true --instance true --join false --texture-compress false`;
-      console.log(`  Running: ${cmd}`);
-      execSync(cmd, { cwd: root, stdio: 'inherit' });
-      const sizeKB = Math.round(statSync(outPath).size / 1024);
-      console.log(`  Wrote: ${basename(outPath)}  (${sizeKB} KB)`);
-    } else {
-      // Fallback: manual script-based optimization
-      console.log('  gltf-transform CLI not found — skipping (install with: npm install -g @gltf-transform/cli)');
-    }
+    const cmd = `npx gltf-transform optimize "${canonical}" "${outPath}"` +
+                ` --compress meshopt --flatten true --instance true --join false` +
+                ` --texture-compress ${textureMode}`;
+    console.log(`  Running: ${cmd}`);
+    execSync(cmd, { cwd: root, stdio: 'inherit' });
+
+    const sizeKB = (statSync(outPath).size / 1024).toFixed(2);
+    console.log(`  Wrote: ${basename(outPath)}  (${sizeKB} KB, textures: ${textureMode})`);
   } catch (err) {
     console.error(`  FAILED: ${err.message}`);
     process.exitCode = 1;
   }
 }
 
-console.log('\nOptimization complete.');
+console.log(`\nOptimization complete. Texture mode: ${textureMode}${ktxAvailable ? '' : ' (fallback)'}`);

@@ -123,10 +123,20 @@ Known simplifications: [list or "none"]
 
 ## Pitfalls
 
-- **KTX2 is not in v1.** If the optimizer cannot find `toktx`, the output is Meshopt-only. Document this — it is a known limitation, not a failure.
+- **KTX2 needs the external `ktx` binary.** `@gltf-transform/cli` shells out to
+  Khronos KTX-Software; there is no Homebrew formula, so install it from
+  https://github.com/KhronosGroup/KTX-Software/releases. `optimize-gltf.mjs`
+  probes for it and falls back to WebP with a warning when absent.
+- **WebP is not a KTX2 substitute.** It reduces transfer size but leaves GPU
+  memory untouched — a 512² texture still costs ~1.4 MB VRAM either way. Do not
+  report a WebP build as satisfying the profile's texture budget.
 - **Do not stack Draco and Meshopt.** Pick one. Meshopt is the default; Draco is a compatibility fallback.
 - **Triangle count is approximate.** The budget script sums index buffer elements / 3. Runtime draw calls may differ due to batching. Use the smoke test for runtime metrics.
 - **The canonical GLB must exist.** This skill has no Blender integration. If there is no `canonical.glb`, run `3d-asset-creation` first.
+- **Texture dimensions come from image headers, not the URI.** Images embedded
+  in the GLB binary chunk have no `uri`, so a URI-based check silently reports
+  0 and the texture budget never fires. `check-budgets.mjs` parses PNG/WebP/KTX2
+  headers directly and fails closed on any image it cannot measure.
 
 ## References
 
