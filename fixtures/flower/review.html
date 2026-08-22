@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>3D Review — flower</title>
+<style>
+:root { color-scheme: dark; font-family: system-ui, sans-serif; }
+body { max-width: 1100px; margin: 0 auto; padding: 24px; background: #10141b; color: #edf2f7; }
+h1 { margin-bottom: 4px; } h2 { margin-top: 28px; }
+.badge { display: inline-block; padding: 4px 10px; border-radius: 999px; background: #92400e; }
+.hero { max-width: 640px; width: 100%; border-radius: 10px; border: 1px solid #334155; }
+table { border-collapse: collapse; width: 100%; } th, td { text-align: left; padding: 8px; border-bottom: 1px solid #334155; }
+a { color: #7dd3fc; } pre { white-space: pre-wrap; background: #0b0f14; padding: 16px; border-radius: 8px; overflow: auto; }
+</style>
+</head>
+<body>
+<h1>flower</h1>
+<p><span class="badge">technical</span> Generated from current fixture evidence.</p>
+<p><button id="start">Start review</button> <button id="decision" disabled>Mark decision</button> <span id="elapsed">No review timing recorded.</span></p>
+<p>No primary preview exists.</p>
+<h2>Runtime metrics</h2>
+<table><tbody><tr><th>fixture</th><td>&quot;web.glb&quot;</td></tr>
+<tr><th>profile</th><td>&quot;product&quot;</td></tr>
+<tr><th>capturedAt</th><td>&quot;2026-08-22T00:22:36.330Z&quot;</td></tr>
+<tr><th>drawCalls</th><td>5</td></tr>
+<tr><th>triangles</th><td>1076</td></tr>
+<tr><th>textures</th><td>0</td></tr>
+<tr><th>geometries</th><td>4</td></tr>
+<tr><th>frameMs</th><td>16.8</td></tr></tbody></table>
+<h2>Artifacts</h2>
+<ul><li><a href="source.blend">source.blend</a></li>
+<li><a href="canonical.glb">canonical.glb</a></li>
+<li><a href="web.glb">web.glb</a></li>
+<li><a href="metrics.json">metrics.json</a></li>
+<li><a href="qa-report.md">qa-report.md</a></li></ul>
+<h2>QA report</h2>
+<pre># QA Report — Flower
+
+**Asset:** stylized flower
+**Profile:** produc
+**Date:** 2026-08-21
+**Status:** technical pass; visual preview opened for human review
+
+## Handoff evidence
+
+- Blender source: `fixtures/flower/source.blend`
+- Deterministic authoring script: `scripts/generate-flower-glb.py`
+- Canonical export: `fixtures/flower/canonical.glb`
+- Optimized delivery: `fixtures/flower/web.glb`
+- Blender preview: `fixtures/flower/preview.png`
+- Runtime metrics: `fixtures/flower/metrics.json`
+
+## Gates
+
+| Gate | Evidence | Result |
+|---|---|---|
+| Blender authored | Blender 5.2 ran script and saved source.blend | pass |
+| Canonical glTF | Blender glTF I/O 5.2.39, default scene 0 | pass |
+| Validator | 0 errors, 0 warnings for flower canonical/web GLBs | pass |
+| Optimization | 40,496 → 9,092 bytes; Meshopt, KTX2 mode | pass |
+| Product budget | 0.009 MB, 276 indexed tris, 2 materials | pass |
+| Browser load | Headless Chromium, no console/page/request errors | pass |
+| Runtime draw calls | 5 / 12 | pass |
+| Runtime triangles | 1,076 / 75,000 | pass |
+| Mobile profile | 5 / 4 draw calls | **not eligible** |
+| Visual review | `preview.png` opened in Hermes preview pane | awaiting user approval |
+
+## Notes
+
+The static budget parser reports 276 indexed triangles after optimization,
+while Three.js runtime reports 1,076 rendered triangles. Runtime evidence is
+the authoritative draw/triangle measure for presentation QA; both remain far
+inside the product gate.
+
+Vision analysis was attempted twice but the auxiliary vision provider was rate
+limited. The actual Blender render was still produced and opened for direc
+human inspection rather than claiming a visual pass without pixels.
+</pre>
+<script>
+const started = document.getElementById('start');
+const decision = document.getElementById('decision');
+const elapsed = document.getElementById('elapsed');
+let startedAt = null;
+started.addEventListener('click', () => {
+  startedAt = performance.now();
+  decision.disabled = false;
+  elapsed.textContent = 'Review in progress.';
+});
+decision.addEventListener('click', () => {
+  if (startedAt === null) return;
+  const seconds = Math.round((performance.now() - startedAt) / 100) / 10;
+  elapsed.textContent = 'Decision recorded in ' + seconds + 's.';
+  decision.disabled = true;
+});
+</script>
+</body>
+</html>

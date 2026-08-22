@@ -29,48 +29,40 @@ This roadmap is intentionally short. Milestones describe department capability, 
 
 ### M2 — Establish the workflow catalog
 
-**Status:** in progress — web fixtures pass executable gates; Blender handoff and KTX2 pending
+**Status:** complete (2026-08-21)
 
 Ordered catalog (M1 contract locked):
 
-1. `web-asset-delivery` — optimize and validate canonical GLB for web — **tested** (2026-08-21)
-2. `web-product-viewer` — minimal Three.js viewer prove-out — **tested** (2026-08-21)
-3. Static props (Blender family, reuse existing skill) — not started
-4. Later: `web-three-scene`, `web-performance-qa`, characters, XR
+1. `web-asset-delivery` — optimize and validate canonical GLB for web — **tested**
+2. `web-product-viewer` — minimal Three.js verification harness — **tested**
+3. Blender-authored handoff fixtures — **tested**
+4. Generated HTML review pages — **tested**
+5. Later: `web-three-scene`, `web-performance-qa`, characters, XR
 
-The catalog now also includes web asset delivery and web runtime specialists. Every
-specialist remains `researched-not-exercised` until it passes its stated fixture and
-QA gates; authoring a skill is not department readiness.
+The catalog remains intentionally narrow. The web viewer is a QA harness, not a
+product framework. Specialist research may continue in parallel, but findings
+remain draft until the maintainer assigns an exercise.
 
-Definition of done for M2: both fixtures (static prop + web hero) pass validate, optimize, budget, smoke, and Lighthouse CI.
+**Definition of done:** both Blender-authored handoff fixtures pass validate,
+optimize, budget, smoke, Lighthouse, clean-scene import, and human visual review.
 
-**Evidence so far:**
+**Evidence:**
 
-- Both fixtures pass validate → optimize → budget → smoke:
-  - `fixtures/static-prop/` — textured crate, 3 × 512² maps, 1 draw call.
-    Report: `fixtures/static-prop/qa-report.md`
-  - `fixtures/web-hero/` — factor-only plinth, 4752 tris, 12 draw calls.
-    Report: `fixtures/web-hero/qa-report.md`
-- Chain runs as `npm run ci` (validator regression → optimize → validate → smoke
-  → budgets → Lighthouse, fails closed).
-  Both budget and smoke stages iterate every fixture, not just the first.
-- Budgets are demonstrably enforceable, not decorative: under the stricter
-  `mobile` profile the hero correctly FAILS on materials (3 > 2) and draw
-  calls (12 > 4).
+- `fixtures/blender-static-prop/` — Blender 5.2 source BLEND + deterministic
+  `source.py`, canonical GLB, Meshopt web GLB, previews, metrics, and QA report.
+  Runtime: 756 triangles, 7 draw calls, 1 material.
+- `fixtures/blender-web-hero/` — Blender 5.2 source BLEND + deterministic
+  `source.py`, canonical GLB, Meshopt web GLB, previews, metrics, and QA report.
+  Runtime: 1,192 triangles, 6 draw calls, 1 material.
+- `fixtures/static-prop/` — textured KTX2 exercise; `ktx v4.4.2` verified.
+- `npm run ci` passes validator regression, optimization, validation, browser
+  smoke, budgets, Lighthouse, and review-page generation across five fixtures.
+- Latest Lighthouse gate: LCP 903 ms, CLS 0, TBT 0 ms, performance 100%,
+  accessibility 100%, best practices 96%.
+- Generated review pages: `fixtures/*/review.html`.
 
-**Still open before M2 can close:**
-
-- **Neither fixture is Blender-authored.** Both are script-generated, so the
-  Blender → canonical GLB → web handoff that this layer exists to serve has
-  never actually been run. The two-asset-type gate is met mechanically only.
-- **KTX2 is still unexercised.** It requires the external `ktx` binary
-  (Khronos KTX-Software, no Homebrew formula). `optimize-gltf.mjs` detects its
-  absence and falls back to WebP with a warning. WebP cuts transfer size but
-  not GPU memory, so the profile's texture-memory intent is unmet.
-- Lighthouse is wired into `npm run ci`; retain the latest passing output before
-  closing M2.
-- The M0 koi asset referenced above is **not in this repo** and was not found
-  on this machine — it was documented but never committed.
+The historical M0 koi asset is not in this repository and is not required for
+current evidence.
 
 Do not build every branch at once.
 

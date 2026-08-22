@@ -110,9 +110,20 @@ npm run ci
 Runs validator regression → optimize → validate → smoke → budgets → Lighthouse
 and stops at the first failure.
 
-### 7. Write the QA report
+### 7. Write the QA report and review page
 
-Fill `templates/qa-report.md` for the asset. Record all metrics, pass/fail per gate, and any deliberate simplifications.
+Fill `templates/qa-report.md` for the asset. Record all metrics, pass/fail per gate,
+source/export lineage, visual inspection, and deliberate simplifications.
+
+Then run:
+
+```bash
+npm run review:generate
+```
+
+Open `fixtures/<name>/review.html` in Hermes preview. The page is generated from
+`qa-report.md`, `metrics.json`, previews, and artifact links; those files remain the
+source of truth.
 
 ### 8. Update the brief
 

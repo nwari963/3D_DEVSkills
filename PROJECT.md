@@ -62,14 +62,15 @@ intake → references → brief → blockout → production → surface
 ```
 
 The historical floating-koi run is not committed and is not accepted as current
-repository evidence. Current script-generated fixtures prove the web tools only;
-Blender-authored handoffs remain required for M2.
+repository evidence. M2 is now closed with Blender-authored static-prop and web-hero
+handoffs, KTX2 exercise evidence, browser smoke, Lighthouse, and generated review
+pages.
 
 ## Current department contract
 
 |**Layer split:** Blender authors source BLEND + canonical uncompressed GLB. Web delivery optimizes, validates, loads, and QA-gates that GLB. Web does not replace Blender.|
 |**v1 web runtimes:** Three.js + WebGL2 (custom scenes); `<model-viewer>` (simple viewer/AR).|
-|**Next workflows:** `web-asset-delivery`, then `web-product-viewer`.|
+|**Next workflows:** static-prop refinement with two new hard-surface props, then generated HTML review improvements.|
 |**Mission priority:** repeatable asset production from brief to validated export.|
 - **First operators:** Project maintainer + Hermes.
 - **Required deployment output:** source BLEND, requested export, review previews, and QA report.

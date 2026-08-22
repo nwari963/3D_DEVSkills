@@ -1,7 +1,7 @@
 # Production Requirements — 3D Web Delivery
 
 **Source:** ori-ai
-**Status:** M2 decision contract
+**Status:** M2 complete (2026-08-21)
 **Last updated:** 2026-08-21
 
 ## Scope
@@ -136,9 +136,9 @@ invent it from a no-interaction lab run.
 
 ## Blender handoff gate for M2
 
-Yes: the Blender → canonical GLB → web pipeline must be exercised before M2
-closes. Script-generated GLBs prove the web scripts only; they do not prove the
-department handoff.
+Yes: the Blender → canonical GLB → web pipeline was exercised before M2
+closed. Script-generated GLBs prove the web scripts only; the new Blender-authored
+fixtures prove the department handoff.
 
 Minimum evidence:
 
@@ -155,14 +155,17 @@ M2 proof, updating the milestone note accordingly.
 
 ## M2 closure decision
 
-M2 is **not closed** by script-generated fixtures alone. Close it after:
+M2 is **closed**. Evidence includes:
 
-1. the two Blender-authored handoffs pass;
-2. KTX2 is exercised on the textured fixture or the result is explicitly marked
-   conditional and M2 remains open for the texture-memory gate;
-3. `npm run ci` includes the Lighthouse stage and fails on the thresholds above;
-4. the QA reports link every BLEND, GLB, preview, metrics file, and test result
-   to the same fixture version.
+1. Blender-authored static-prop and web-hero handoffs passed;
+2. KTX2 was exercised on the textured fixture with `ktx v4.4.2`;
+3. `npm run ci` passed validator regression, optimization, validation, browser smoke,
+   budgets, Lighthouse, and generated review pages;
+4. QA reports link every BLEND, GLB, preview, metrics file, and test result to the
+   active fixture versions;
+5. primary previews were visually inspected and clean-scene GLB imports passed.
+
+The historical koi remains unavailable and is not required for current evidence.
 
 No configurator, scroll-driven hero, R3F scene, XR implementation, custom
 renderer, physics, or automatic LOD system is required for M2.

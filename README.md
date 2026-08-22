@@ -75,16 +75,20 @@ hard failures.
 
 ## Current evidence
 
-The script-generated static-prop and web-hero fixtures exercise the web scripts
-and browser runtime. They do **not** yet prove the full Blender-to-web handoff.
-M2 remains open until the repository records:
+M2 is complete. The repository now records the full Blender-to-web handoff:
 
-- Blender-authored static-prop and web/hero source `.blend` files plus deterministic
-  `bpy` sources;
-- canonical and optimized GLBs tied to those source variants;
-- exercised KTX2 on the textured fixture;
-- passing browser and Lighthouse evidence;
-- QA reports linking every source, export, preview, metric, and test result.
+- `fixtures/blender-static-prop/` — Blender 5.2 source `.blend` and deterministic
+  `source.py`, canonical/optimized GLBs, previews, metrics, and QA report;
+- `fixtures/blender-web-hero/` — matching Blender-authored handoff evidence;
+- `fixtures/static-prop/` — textured KTX2 exercise using `ktx v4.4.2`;
+- `npm run ci` passes validator regression, optimization, validation, browser smoke,
+  budgets, Lighthouse, and generated review pages across five fixtures;
+- latest Lighthouse: LCP 903 ms, CLS 0, TBT 0 ms, performance 100%, accessibility
+  100%, best practices 96%;
+- generated review entrypoints: `fixtures/*/review.html`.
+
+Research may continue in parallel, but findings remain draft until NWARI assigns a
+real exercise. The web layer remains asset-delivery-only; the viewer is a QA harness.
 
 See [`references/production-requirements.md`](references/production-requirements.md)
 and [`MILESTONES.md`](MILESTONES.md) for the locked contract.
