@@ -130,6 +130,18 @@ Completion check: every added detail has a target-view, deformation, bake, or ex
 For manual retopology, use the Retopology overlay, Poly Build, snapping, and Auto
 Merge. Validate the result in the required poses or under the required modifier.
 
+#### Cleanup operators
+
+Use Blender’s cleanup tools intentionally; each solves a different failure mode:
+
+- Merge by Distance: weld doubled or nearby vertices from Boolean or scale mismatch. Risk: collapses intentional tight corners.
+- Limited Dissolve: remove redundant coplanar edges on flat panels. Risk: destroys chamfer or bevel definition.
+- Decimate: lower face count on dense meshes. Risk: unpredictable triangulation.
+- Remesh: rebuild geometry watertight. Risk: destroys authored edge flow; do not use it on authored hard-surface construction.
+- Manual cleanup: Boolean artifacts, orientation, stray geometry. Slower but preserves intent.
+
+For authored hard-surface geometry, prefer manual cleanup or Merge by Distance over Remesh.
+
 Completion check: topology is intentional for the target and the reported triangle count is within budget.
 
 ## Procedural reuse without self-inflicted cost
