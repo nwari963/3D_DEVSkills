@@ -162,8 +162,8 @@ M2 technical gates pass. Maintainer approval remains pending because the review
 page now records approve/reject and elapsed review time in browser-local storage,
 but no maintainer decision has been recorded in the repository yet.
 
-Once approved, record the decision and timing in the active QA report before
-promoting the milestone to complete.
+Once approved, record the decision and timing in `MAINTAINER_APPROVAL.md`,
+then update this status to approved and commit with `docs: approve M2 handoff`.
 
 No configurator, scroll-driven hero, R3F scene, XR implementation, custom
 renderer, physics, or automatic LOD system is required for M2.
