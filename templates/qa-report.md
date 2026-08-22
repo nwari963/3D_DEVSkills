@@ -22,7 +22,8 @@ approval history live beside the asset in the separate `Assets` repository.
 | Draw calls (runtime) | | | |
 | LCP | | ≤ 2.5s | |
 | CLS | | ≤ 0.10 | |
-| INP | | ≤ 200ms | |
+| TBT | | ≤ 200ms | Lighthouse CI |
+| INP | | ≤ 200ms | field data only |
 
 ## Browser smoke
 

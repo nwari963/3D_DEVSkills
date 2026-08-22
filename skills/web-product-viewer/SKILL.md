@@ -1,7 +1,7 @@
 ---
 name: web-product-viewer
 description: Ship a web product viewer for an optimized GLB.
-version: 1.0.0
+version: 1.1.0
 author: NWARI + Hermes Agent
 license: MIT
 metadata:
@@ -13,7 +13,7 @@ status: tested
 last_exercised: 2026-08-21
 supported_runtimes: [three]
 required_outputs: [viewer example, smoke test, transient runtime metrics]
-known_limitations: [no configurator, no scroll-driven hero, no WebXR in v1, Lighthouse not yet wired]
+known_limitations: [no configurator, no scroll-driven hero, no WebXR in v1]
 ---
 
 # Web Product Viewer
@@ -23,6 +23,11 @@ known_limitations: [no configurator, no scroll-driven hero, no WebXR in v1, Ligh
 Use when an optimized GLB from `web-asset-delivery` needs a runnable browser proof that it loads, renders, and meets accessibility and performance gates.
 
 Do not use for a full product configurator, scroll-driven hero, or WebXR experience — those are later milestones.
+
+Choose the smallest runtime: use `<model-viewer>` for a simple viewer or AR,
+Three.js for bespoke scenes or interactions, and React Three Fiber only inside an
+existing React host. Optional or below-fold `<model-viewer>` embeds use
+`loading="lazy"` and `reveal="manual"` behind a keyboard-operable poster action.
 
 ## Procedure
 
@@ -57,13 +62,22 @@ The viewer must include, in order of priority:
 9. **Static image fallback** — if WebGL2 is unavailable, show the poster and a text message
 10. **IntersectionObserver** — pause rendering when the canvas is off-screen
 
+For Three.js, cap drawing-buffer resolution with
+`renderer.setPixelRatio(Math.min(window.devicePixelRatio, targetPixelRatioCap))`
+and record the tested cap. For animated assets, select named exported clips from
+`gltf.animations` through one `AnimationMixer`; verify clip names, durations, and
+loop boundaries rather than recreating authored motion with transform loops.
+
 ### 4. Run Lighthouse
 
 ```bash
 npm run lighthouse:ci
 ```
 
-Target: LCP ≤ 2.5s, CLS ≤ 0.10, INP ≤ 200ms, a11y ≥ 95, perf ≥ 90.
+Target: LCP ≤ 2.5s, CLS ≤ 0.10, Lighthouse TBT ≤ 200ms,
+accessibility ≥ 95, performance ≥ 90, and best practices ≥ 90. These
+assertions fail CI. INP ≤ 200ms remains a field target because Lighthouse
+cannot produce INP without real user interaction data.
 
 Lighthouse is a regression gate, not field truth. Fix poster/LCP issues (don't wait on GLB for first paint) before raising budgets.
 
@@ -82,10 +96,8 @@ Fill `templates/qa-report.md` with the runtime metrics from the smoke test.
   offline network rather than on a real defect.
 - **A stale GLB copy in the example dir causes false passes.** The smoke test
   always overwrites and then removes its served copy — do not commit one.
-- **The smoke test only checks `--fixture` or the first fixture found.** Without
-  an explicit `--fixture`, it will check all `fixtures/*/web.glb` but a broken
-  second fixture would still ship. For production releases, explicitly pass
-  `--fixture fixtures/<name>/web.glb` for each asset under test.
+- **The smoke test checks every `fixtures/*/web.glb` by default.** Use
+  `--fixture fixtures/<name>/web.glb` only for a focused local run.
 
 ## References
 

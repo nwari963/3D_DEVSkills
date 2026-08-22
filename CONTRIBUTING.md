@@ -72,7 +72,7 @@ Contributions are made under the repository’s MIT license.
 
 ## Catalog evolution
 
-1. New workflow = new `skills/<name>/SKILL.md`. Do not grow root `SKILL.md` past Blender authoring.
+1. New workflow = new `skills/<name>/SKILL.md`. Keep root `SKILL.md` focused on Blender lifecycle and gates.
 2. A skill that only routes to siblings is forbidden.
 3. Promote draft → tested after one real fixture; → department-ready after two asset types + human gate + CI green.
 4. If a script and a skill disagree, the script wins; patch the skill the same PR.

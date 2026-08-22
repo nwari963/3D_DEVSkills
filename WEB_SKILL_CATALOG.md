@@ -7,7 +7,7 @@ stage state are recorded by `skills/asset-manager/SKILL.md`.
 
 - **M0** (Blender department foundation): ✅ complete
 - **M1** (department contract): ✅ locked — layer split defined
-- **M2** (web catalog): 🔄 in progress — delivery gates exercised; Blender handoff and Lighthouse remain open
+- **M2** (web catalog): ✅ technical gates complete — pending maintainer approval
 
 ## The split
 
@@ -29,6 +29,9 @@ Registry layer:
 3. Pin the reviewed Assets commit in `assets.lock.json`.
 4. Run `npm run assets:sync` and `web-asset-delivery` to validate the pinned outputs.
 5. Run `web-product-viewer` to prove the synchronized web export loads in a browser.
+6. Run `npm run ci` — asset sync, validation, browser smoke, and budget gates are
+   chained in `package.json`; `test:validator`, `lighthouse:ci`, and
+   `review:generate` run as standalone gates.
 
 ## Quick start
 
@@ -58,9 +61,8 @@ npm run smoke:viewer
 | `static-prop` | qa-passed | `Assets/assets/static-prop/asset-brief.md` |
 | `web-hero` | qa-passed | `Assets/assets/web-hero/asset-brief.md` |
 
-The `fixtures/` copies are generated CI surfaces. `static-prop` and `web-hero`
-remain script-generated rather than Blender-authored; that limitation remains a
-milestone blocker.
+The `fixtures/` copies are generated CI surfaces. Blender-authored handoff
+evidence lives in `fixtures/blender-static-prop/` and `fixtures/blender-web-hero/`.
 
 ## Milestones
 

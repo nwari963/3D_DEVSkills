@@ -13,6 +13,8 @@
     "check:asset-budgets": "node scripts/check-budgets.mjs",
     "smoke:viewer": "node scripts/smoke-viewer.mjs",
     "lighthouse:ci": "lhci autorun --config=templates/lighthouse-budget.json",
+    "review:generate": "node scripts/generate-review-pages.mjs",
+    "test:validator": "node scripts/test-validate-gltf.mjs",
     "ci:assets": "npm run assets:sync && npm run validate:assets && npm run smoke:viewer && npm run check:asset-budgets -- --metrics-dir .cache/asset-metrics",
     "ci": "npm run ci:assets"
   },

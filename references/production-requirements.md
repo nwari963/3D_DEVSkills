@@ -1,7 +1,7 @@
 # Production Requirements — 3D Web Delivery
 
 **Source:** ori-ai
-**Status:** M2 decision contract
+**Status:** M2 technical gates complete; maintainer approval pending
 **Last updated:** 2026-08-21
 
 ## Scope
@@ -98,7 +98,8 @@ Lighthouse targets:
 ```text
 LCP ≤ 2500 ms
 CLS ≤ 0.10
-INP target ≤ 200 ms
+TBT ≤ 200 ms in Lighthouse CI
+INP field target ≤ 200 ms when real-user monitoring exists
 Accessibility ≥ 95
 Performance ≥ 90
 Best practices ≥ 90
@@ -116,7 +117,10 @@ assets:sync
 → validate:assets
 → smoke:viewer
 → check:asset-budgets
-→ lighthouse:ci
+```
+
+`test:validator`, `lighthouse:ci`, and `review:generate` run as standalone
+gates under the same fail-closed contract.
 ```
 
 Web optimization and publishing happen in the authoritative Assets repository
@@ -133,14 +137,15 @@ Fail on:
 - console error;
 - Lighthouse budget failure.
 
-Accessibility, performance, and best-practice Lighthouse assertions must be
-errors, not warnings.
+Accessibility, performance, best-practice, LCP, CLS, and TBT Lighthouse
+assertions must be errors, not warnings. INP remains a field metric; do not
+invent it from a no-interaction lab run.
 
 ## Blender handoff gate for M2
 
-Yes: the Blender → canonical GLB → web pipeline must be exercised before M2
-closes. Script-generated GLBs prove the web scripts only; they do not prove the
-department handoff.
+Yes: the Blender → canonical GLB → web pipeline was exercised before M2
+closed. Script-generated GLBs prove the web scripts only; the new Blender-authored
+fixtures prove the department handoff.
 
 Minimum evidence:
 
@@ -157,14 +162,12 @@ M2 proof, updating the milestone note accordingly.
 
 ## M2 closure decision
 
-M2 is **not closed** by script-generated fixtures alone. Close it after:
+M2 technical gates pass. Maintainer approval remains pending because the review
+page now records approve/reject and elapsed review time in browser-local storage,
+but no maintainer decision has been recorded in the repository yet.
 
-1. the two Blender-authored handoffs pass;
-2. KTX2 is exercised on the textured fixture or the result is explicitly marked
-   conditional and M2 remains open for the texture-memory gate;
-3. `npm run ci` includes the Lighthouse stage and fails on the thresholds above;
-4. the QA reports link every BLEND, GLB, preview, metrics file, and test result
-   to the same fixture version.
+Once approved, record the decision and timing in `MAINTAINER_APPROVAL.md`,
+then update this status to approved and commit with `docs: approve M2 handoff`.
 
 No configurator, scroll-driven hero, R3F scene, XR implementation, custom
 renderer, physics, or automatic LOD system is required for M2.

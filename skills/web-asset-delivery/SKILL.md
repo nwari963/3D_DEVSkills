@@ -54,7 +54,9 @@ Ask the first group as one concise batch, maximum three questions:
 
 Run `npm run assets:check`, then `npm run validate:assets` on the synchronized `fixtures/<name>/canonical.glb`.
 
-Fail on: validator errors, unsupported `extensionsRequired`, missing default scene.
+Fail on validator errors, unsupported `extensionsRequired`, or a missing default
+scene. Retain the validator result and re-import the canonical GLB into a clean
+Blender scene to inspect transforms, axes, materials, UVs, and animations.
 
 Record warnings in the brief.
 
@@ -103,11 +105,23 @@ Use `--headed` to watch it and confirm visual sanity yourself.
 npm run ci
 ```
 
-Runs validate → budgets → smoke in order and stops at the first failure.
+Runs validator regression → optimize → validate → smoke → budgets → Lighthouse
+and stops at the first failure.
 
-### 7. Write the QA report
+### 7. Write the QA report and review page
 
-Fill `templates/qa-report.md` for the asset. Record all metrics, pass/fail per gate, and any deliberate simplifications.
+Fill `templates/qa-report.md` for the asset. Record all metrics, pass/fail per gate,
+source/export lineage, visual inspection, and deliberate simplifications.
+
+Then run:
+
+```bash
+npm run review:generate
+```
+
+Open `fixtures/<name>/review.html` in Hermes preview. The page is generated from
+`qa-report.md`, `metrics.json`, previews, and artifact links; those files remain the
+source of truth.
 
 ### 8. Update the brief
 

@@ -12,7 +12,10 @@ import { readdirSync, statSync, readFileSync, existsSync } from 'fs';
 import { join } from 'path';
 
 const root = join(new URL('.', import.meta.url).pathname.replace(/\/[^/]*$/, ''), '..');
-const fixturesDir = join(root, 'fixtures');
+const fixturesArg = process.argv.indexOf('--fixtures');
+const fixturesDir = fixturesArg >= 0 && process.argv[fixturesArg + 1]
+  ? process.argv[fixturesArg + 1]
+  : join(root, 'fixtures');
 
 function findGlbs(dir) {
   const results = [];
@@ -35,9 +38,12 @@ if (glbFiles.length === 0) {
 // Supported extensions from profile
 const profile = readFileSync(join(root, 'profiles', 'web-defaults.yaml'), 'utf-8');
 const supportedExts = new Set();
+let inExtensions = false;
 for (const line of profile.split('\n')) {
-  const m = line.match(/^\s+(\w+):\s*\[([^\]]+)\]/);
-  if (m) for (const ext of m[2].split(',').map(s => s.trim())) supportedExts.add(ext);
+  const indent = line.length - line.trimStart().length;
+  const text = line.trim();
+  if (indent === 0) inExtensions = text === 'extensions_required:';
+  else if (inExtensions && indent === 2) supportedExts.add(text.split(':', 1)[0]);
 }
 
 function hasDefaultScene(buf) {
@@ -57,9 +63,12 @@ const allPromises = glbFiles.map(async (glbPath) => {
   try {
     const buf = readFileSync(glbPath);
     const result = await validateBytes(buf);
-    const errs = result.errors || [];
-    const warns = result.warnings || [];
-    const extsRequired = result.extensionsRequired || [];
+    const messages = result.issues?.messages || [];
+    const errs = messages.filter((message) => message.severity === 0);
+    const warns = messages.filter((message) => message.severity === 1);
+    const jsonChunkLength = buf.readUInt32LE(12);
+    const json = JSON.parse(buf.subarray(20, 20 + jsonChunkLength).toString('utf8').replace(/[\0\s]+$/, ''));
+    const extsRequired = json.extensionsRequired || [];
 
     if (!hasDefaultScene(buf)) {
       errs.push({ message: 'GLB is missing a valid default scene index' });
@@ -69,6 +78,9 @@ const allPromises = glbFiles.map(async (glbPath) => {
       if (!supportedExts.has(ext)) {
         errs.push({ message: `Extension ${ext} is in extensionsRequired but not listed as supported in web-defaults.yaml` });
       }
+    }
+    if (!Number.isInteger(json.scene) || !json.scenes?.[json.scene]) {
+      errs.push({ message: 'Missing default scene.' });
     }
 
     if (errs.length > 0) {
@@ -81,7 +93,7 @@ const allPromises = glbFiles.map(async (glbPath) => {
     if (errs.length === 0 && warns.length === 0) {
       console.log(`  OK — no errors, no warnings`);
     }
-    console.log(`  Scenes: ${hasDefaultScene(buf) ? 'has default' : 'NO DEFAULT SCENE'}`);
+    console.log(`  Scene: ${Number.isInteger(json.scene) ? json.scene : 'missing'} (${hasDefaultScene(buf) ? 'has default' : 'NO DEFAULT SCENE'})`);
   } catch (err) {
     console.error(`  FAILED: ${err.message}`);
     exitCode = 1;

@@ -52,20 +52,24 @@ A deployed 3D workflow should make it possible to:
 
 ## Current foundation
 
-The repository currently ships the `3d-asset-creation` workflow. It covers:
+The root `3d-asset-creation` workflow owns lifecycle and gates. Focused
+specialists live under `skills/` and own only their named bottlenecks. The root
+workflow covers:
 
 ```text
 intake → references → brief → blockout → production → surface
 → lookdev → export QA → interactive refinement
 ```
 
-Its first exercised asset was a low-topology floating koi with Eevee clay, wireframe, and beauty outputs plus a validated GLB export.
+The historical floating-koi run is not committed and is not accepted as current
+repository evidence. M2 technical gates are complete; maintainer approval remains
+pending for the current handoff package.
 
 ## Current department contract
 
 |**Layer split:** Blender authors source BLEND + canonical uncompressed GLB. Web delivery optimizes, validates, loads, and QA-gates that GLB. Web does not replace Blender.|
 |**v1 web runtimes:** Three.js + WebGL2 (custom scenes); `<model-viewer>` (simple viewer/AR).|
-|**Next workflows:** `web-asset-delivery`, then `web-product-viewer`.|
+|**Next workflows:** static-prop refinement with two new hard-surface props, then generated HTML review improvements.|
 |**Mission priority:** repeatable asset production from brief to validated export.|
 - **First operators:** Project maintainer + Hermes.
 - **Required deployment output:** source BLEND, requested export, review previews, and QA report.
