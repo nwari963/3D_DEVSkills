@@ -68,14 +68,15 @@ Do not build every branch at once.
 
 ### M3 — Build reusable department assets
 
-**Status:** not started
+**Status:** in progress
 
-- Brief templates
-- Render-pass templates
-- Blender scene and lighting starters
-- Validation scripts
-- Export profiles
-- Artifact review conventions
+- ✅ Brief templates (`templates/asset-brief.md`, `templates/qa-report.md`, `templates/lighthouse-budget.json`)
+- ✅ Render-pass templates (`templates/render-pass.md`)
+- ✅ Blender scene starter (`scripts/generate-preview.py`) — produces clay/beauty/wireframe PNGs + source BLEND
+- ✅ Export profiles (`profiles/export-product.md`, `profiles/render-product.md`)
+- ✅ Review checklist (`templates/review-checklist.md`)
+- ✅ First evidence: `starters/product-static/` (clay.png, beauty.png, wireframe.png, source.blend, asset-brief.md)
+- ⏳ Validation scripts (already covered by M2 toolchain: validate, optimize, smoke, budgets)
 
 ### M4 — Prove repeatability
 
