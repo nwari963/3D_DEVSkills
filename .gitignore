@@ -7,13 +7,10 @@ coverage/
 *.png
 *.jpg
 *.jpeg
-# Keep review-source Blender files and previews in fixture evidence.
-!fixtures/*/source.blend
-!fixtures/*/*.png
-# Ignore GLBs by default, but keep the CI fixtures.
 *.glb
-!fixtures/*/canonical.glb
-!fixtures/*/web.glb
+# The fixture tree is generated from the pinned Assets repository.
+fixtures/**
+!fixtures/.gitkeep
 # Copy made by the smoke test while serving.
 examples/*/web.glb
 .cache/

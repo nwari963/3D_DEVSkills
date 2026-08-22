@@ -1,0 +1,34 @@
+{
+  "version": 1,
+  "assetsCommit": "c48dc79c2db62eda96648bdec9201b4b14497471",
+  "assets": [
+    {
+      "slug": "flower",
+      "assetVersion": "0.1.0",
+      "package": "assets/flower",
+      "outputs": [
+        "exports/canonical.glb"
+      ]
+    },
+    {
+      "slug": "static-prop",
+      "assetVersion": "0.1.0",
+      "package": "assets/static-prop",
+      "outputs": [
+        "exports/canonical.glb",
+        "exports/web.glb",
+        "qa-report.md"
+      ]
+    },
+    {
+      "slug": "web-hero",
+      "assetVersion": "0.1.0",
+      "package": "assets/web-hero",
+      "outputs": [
+        "exports/canonical.glb",
+        "exports/web.glb",
+        "qa-report.md"
+      ]
+    }
+  ]
+}

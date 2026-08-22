@@ -13,7 +13,7 @@
  *   - model never reaching loaded state (timeout)
  *   - draw calls over the profile budget
  *
- * Writes runtime metrics to fixtures/<name>/metrics.json for check-budgets.
+ * Writes runtime metrics to .cache/asset-metrics/<name>/metrics.json for check-budgets.
  *
  * Usage:
  *   node smoke-viewer.mjs
@@ -21,7 +21,7 @@
  *   node smoke-viewer.mjs --headed          # watch it run
  */
 
-import { existsSync, readdirSync, readFileSync, writeFileSync, copyFileSync, unlinkSync } from 'fs';
+import { existsSync, readdirSync, readFileSync, writeFileSync, copyFileSync, unlinkSync, mkdirSync, rmSync } from 'fs';
 import { join, basename, dirname } from 'path';
 import { createServer } from 'http';
 import { extname } from 'path';
@@ -34,12 +34,14 @@ let fixture = '';
 let viewer = '';
 let profileName = 'product';
 let headed = false;
+let metricsDir = join(root, '.cache', 'asset-metrics');
 
 for (let i = 0; i < args.length; i++) {
   if (args[i] === '--fixture' && args[i + 1]) fixture = args[++i];
   else if (args[i] === '--viewer' && args[i + 1]) viewer = args[++i];
   else if (args[i] === '--profile' && args[i + 1]) profileName = args[++i];
   else if (args[i] === '--headed') headed = true;
+  else if (args[i] === '--metrics-dir' && args[i + 1]) metricsDir = args[++i];
 }
 
 // ── Resolve fixtures ─────────────────────────────────────────────────────────
@@ -56,7 +58,7 @@ if (fixture) {
   }
 }
 if (fixtures.length === 0) {
-  console.error('FAIL: no fixture GLB found. Run optimize:assets or pass --fixture.');
+  console.error('FAIL: no fixture GLB found. Run assets:sync or pass --fixture.');
   process.exit(1);
 }
 for (const f of fixtures) {
@@ -92,6 +94,7 @@ function readDrawCallBudget(profile) {
   return null;
 }
 const drawCallBudget = readDrawCallBudget(profileName);
+rmSync(metricsDir, { recursive: true, force: true });
 
 // ── Static server (no external dep) ──────────────────────────────────────────
 const MIME = {
@@ -249,7 +252,8 @@ try {
       console.log(`  metrics: ${m.drawCalls} draw calls, ${m.triangles} tris, ` +
                   `${m.textures} textures, ${m.geometries} geometries, ${m.frameMs}ms`);
 
-      const metricsPath = join(dirname(fx), 'metrics.json');
+      const metricsPath = join(metricsDir, basename(dirname(fx)), 'metrics.json');
+      mkdirSync(dirname(metricsPath), { recursive: true });
       writeFileSync(metricsPath, JSON.stringify({
         fixture: basename(fx),
         profile: profileName,

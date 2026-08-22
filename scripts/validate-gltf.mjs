@@ -31,7 +31,7 @@ function findGlbs(dir) {
 const glbFiles = findGlbs(fixturesDir);
 
 if (glbFiles.length === 0) {
-  console.error('No GLB files found under fixtures/. Run optimize:assets first or add fixtures.');
+  console.error('No GLB files found under fixtures/. Run assets:sync first or add a locked package.');
   process.exit(1);
 }
 
@@ -44,6 +44,16 @@ for (const line of profile.split('\n')) {
   const text = line.trim();
   if (indent === 0) inExtensions = text === 'extensions_required:';
   else if (inExtensions && indent === 2) supportedExts.add(text.split(':', 1)[0]);
+}
+
+function hasDefaultScene(buf) {
+  if (buf.length < 20 || buf.toString('ascii', 0, 4) !== 'glTF') return false;
+  const jsonLength = buf.readUInt32LE(12);
+  const json = JSON.parse(buf.subarray(20, 20 + jsonLength).toString('utf8').replace(/\0+$/, ''));
+  return Number.isInteger(json.scene)
+    && Array.isArray(json.scenes)
+    && json.scene >= 0
+    && json.scene < json.scenes.length;
 }
 
 let exitCode = 0;
@@ -59,6 +69,10 @@ const allPromises = glbFiles.map(async (glbPath) => {
     const jsonChunkLength = buf.readUInt32LE(12);
     const json = JSON.parse(buf.subarray(20, 20 + jsonChunkLength).toString('utf8').replace(/[\0\s]+$/, ''));
     const extsRequired = json.extensionsRequired || [];
+
+    if (!hasDefaultScene(buf)) {
+      errs.push({ message: 'GLB is missing a valid default scene index' });
+    }
 
     for (const ext of extsRequired) {
       if (!supportedExts.has(ext)) {
@@ -79,7 +93,7 @@ const allPromises = glbFiles.map(async (glbPath) => {
     if (errs.length === 0 && warns.length === 0) {
       console.log(`  OK — no errors, no warnings`);
     }
-    console.log(`  Scene: ${Number.isInteger(json.scene) ? json.scene : 'missing'}`);
+    console.log(`  Scene: ${Number.isInteger(json.scene) ? json.scene : 'missing'} (${hasDefaultScene(buf) ? 'has default' : 'NO DEFAULT SCENE'})`);
   } catch (err) {
     console.error(`  FAILED: ${err.message}`);
     exitCode = 1;

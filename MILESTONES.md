@@ -33,18 +33,23 @@ This roadmap is intentionally short. Milestones describe department capability, 
 
 Ordered catalog (M1 contract locked):
 
-1. `web-asset-delivery` — optimize and validate canonical GLB for web — **tested**
-2. `web-product-viewer` — minimal Three.js verification harness — **tested**
-3. Blender-authored handoff fixtures — **tested**
-4. Generated HTML review pages — **tested**
-5. Later: `web-three-scene`, `web-performance-qa`, characters, XR
+1. `asset-manager` — authoritative fixture registry, tagging, and stage gates — **registered**
+2. `web-asset-delivery` — optimize and validate canonical GLB for web — **tested** (2026-08-21)
+3. `web-product-viewer` — minimal Three.js verification harness — **tested** (2026-08-21)
+4. Blender-authored handoff fixtures — **tested**
+5. Generated HTML review pages — **tested**
+6. Later: `web-three-scene`, `web-performance-qa`, characters, XR
 
-The catalog remains intentionally narrow. The web viewer is a QA harness, not a
-product framework. Specialist research may continue in parallel, but findings
-remain draft until the maintainer assigns an exercise.
+Asset Manager is the registry authority for `Assets/assets/*/asset-brief.md`,
+with `assets.lock.json` pinning the production dependency. The catalog remains
+intentionally narrow; the web viewer is a QA harness, not a product framework.
+Specialist research may continue in parallel, but findings remain draft until
+the maintainer assigns an exercise; authoring a skill is not department readiness.
 
-**Definition of done:** both Blender-authored handoff fixtures pass validate,
-optimize, budget, smoke, Lighthouse, clean-scene import, and human visual review.
+Definition of done for M2: Asset Manager registers the fixtures through
+`assets.lock.json`; Blender-authored static prop and web/hero assets pass
+sync, validate, budget, browser smoke checks plus the standalone Lighthouse
+and review-page gates; and each asset has source, outputs, previews, and a QA report.
 
 **Evidence:**
 
@@ -54,17 +59,25 @@ optimize, budget, smoke, Lighthouse, clean-scene import, and human visual review
 - `fixtures/blender-web-hero/` — Blender 5.2 source BLEND + deterministic
   `source.py`, canonical GLB, Meshopt web GLB, previews, metrics, and QA report.
   Runtime: 1,192 triangles, 6 draw calls, 1 material.
-- `fixtures/static-prop/` — textured KTX2 exercise; `ktx v4.4.2` verified.
-- `npm run ci` passes validator regression, optimization, validation, browser
-  smoke, budgets, Lighthouse, and review-page generation across five fixtures.
+- Pinned Assets packages pass sync → validate → smoke → budget for `flower`,
+  `static-prop`, and `web-hero`, each registered with owner, origin, status,
+  tags, source, outputs, and a pinned production commit in `assets.lock.json`.
+  Web-delivery exercises use the KTX2 texture path (`ktx v4.4.2` verified).
+- Chain runs as `npm run ci` (asset sync → validate → smoke → budgets, fails
+  closed); `test:validator`, `lighthouse:ci`, and `review:generate` run as
+  standalone gates. Both budget and smoke stages iterate every fixture.
+- Budgets are demonstrably enforceable, not decorative: under the stricter
+  `mobile` profile the hero correctly FAILS on materials (3 > 2) and draw
+  calls (12 > 4).
 - Latest Lighthouse gate: LCP 903 ms, CLS 0, TBT 0 ms, performance 100%,
   accessibility 100%, best practices 96%.
-- Generated review pages: `fixtures/*/review.html`.
+- Generated review entrypoints: `fixtures/*/review.html`.
 
-The historical M0 koi asset is not in this repository and is not required for
-current evidence.
+The historical M0 koi asset is not in this repository and is not current evidence.
 
-Do not build every branch at once.
+Do not build every branch at once. Asset Manager is deliberately file-backed;
+add a database or separate manifest only when fixture discovery becomes a measured
+problem.
 
 ### M3 — Build reusable department assets
 
@@ -76,7 +89,7 @@ Do not build every branch at once.
 - ✅ Export profiles (`profiles/export-product.md`, `profiles/render-product.md`)
 - ✅ Review checklist (`templates/review-checklist.md`)
 - ✅ First evidence: `starters/product-static/` (clay.png, beauty.png, wireframe.png, source.blend, asset-brief.md)
-- ⏳ Validation scripts (already covered by M2 toolchain: validate, optimize, smoke, budgets)
+- ⏳ Validation scripts (already covered by the M2 toolchain: asset sync check, validate, smoke, budgets)
 
 ### M4 — Prove repeatability
 

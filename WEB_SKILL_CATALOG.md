@@ -1,6 +1,7 @@
 # 3D_DEVSkills — 3D Web Skill Catalog
 
-This is a living plan for the 3D web delivery layer of 3D_DEVSkills.
+This is the web-delivery view of the 3D_DEVSkills pipeline. Asset ownership and
+stage state are recorded by `skills/asset-manager/SKILL.md`.
 
 ## Current status
 
@@ -15,15 +16,22 @@ Blender layer:
   brief → references → modeling → surface → lookdev → source BLEND → canonical GLB
 
 Web layer:
-  canonical GLB → optimize → validate → runtime load → accessibility → performance QA
+  canonical GLB → Assets-side web export → pin → validate → runtime load → accessibility → performance QA
+
+Registry layer:
+  asset-brief.md → tags/status → stage evidence → readiness decision
 ```
 
 ## How to use
 
-1. Author an asset with the existing `3d-asset-creation` skill.
-2. Run `web-asset-delivery` to optimize and validate the GLB.
-3. Run `web-product-viewer` to prove it loads in a browser.
-4. Run `npm run ci` — validation, optimization, browser, budget, Lighthouse, and review gates are defined in `package.json`.
+1. Register the provided or generated package in `Assets/assets/<slug>/asset-brief.md`.
+2. Publish canonical and web exports in the Assets repository.
+3. Pin the reviewed Assets commit in `assets.lock.json`.
+4. Run `npm run assets:sync` and `web-asset-delivery` to validate the pinned outputs.
+5. Run `web-product-viewer` to prove the synchronized web export loads in a browser.
+6. Run `npm run ci` — asset sync, validation, browser smoke, and budget gates are
+   chained in `package.json`; `test:validator`, `lighthouse:ci`, and
+   `review:generate` run as standalone gates.
 
 ## Quick start
 
@@ -34,15 +42,27 @@ npm install
 # Validate a canonical GLB
 npm run validate:assets
 
-# Optimize to web GLB
-npm run optimize:assets
+# Sync pinned Assets packages into the disposable fixture surface
+npm run assets:sync
 
-# Check budgets
-npm run check:asset-budgets -- --input fixtures/static-prop/web.glb --profile product
+# Smoke then check budgets
+npm run smoke:viewer -- --metrics-dir .cache/asset-metrics
+npm run check:asset-budgets -- --input fixtures/static-prop/web.glb --profile product --metrics-dir .cache/asset-metrics
 
 # Smoke test in browser
 npm run smoke:viewer
 ```
+
+## Registered fixtures
+
+| Asset | Status | Evidence |
+|---|---|---|
+| `flower` | modeled | `Assets/assets/flower/asset-brief.md` |
+| `static-prop` | qa-passed | `Assets/assets/static-prop/asset-brief.md` |
+| `web-hero` | qa-passed | `Assets/assets/web-hero/asset-brief.md` |
+
+The `fixtures/` copies are generated CI surfaces. Blender-authored handoff
+evidence lives in `fixtures/blender-static-prop/` and `fixtures/blender-web-hero/`.
 
 ## Milestones
 

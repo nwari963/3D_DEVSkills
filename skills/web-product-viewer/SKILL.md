@@ -12,7 +12,7 @@ metadata:
 status: tested
 last_exercised: 2026-08-21
 supported_runtimes: [three]
-required_outputs: [viewer example, smoke test, metrics.json]
+required_outputs: [viewer example, smoke test, transient runtime metrics]
 known_limitations: [no configurator, no scroll-driven hero, no WebXR in v1]
 ---
 
@@ -58,7 +58,7 @@ The viewer must include, in order of priority:
 5. **Reset camera** button
 6. **Accessible surrounding HTML** — controls are real buttons, not canvas-only
 7. **Reduced-motion path** — auto-orbit disabled when `prefers-reduced-motion: reduce`
-8. **Runtime metrics** — `renderer.info.render.calls`, triangle count, frame time logged to `metrics.json`
+8. **Runtime metrics** — `renderer.info.render.calls`, triangle count, and frame time logged to `.cache/asset-metrics/<slug>/metrics.json`
 9. **Static image fallback** — if WebGL2 is unavailable, show the poster and a text message
 10. **IntersectionObserver** — pause rendering when the canvas is off-screen
 
