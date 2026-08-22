@@ -16,7 +16,7 @@ Blender layer:
   brief → references → modeling → surface → lookdev → source BLEND → canonical GLB
 
 Web layer:
-  canonical GLB → optimize → validate → runtime load → accessibility → performance QA
+  canonical GLB → Assets-side web export → pin → validate → runtime load → accessibility → performance QA
 
 Registry layer:
   asset-brief.md → tags/status → stage evidence → readiness decision
@@ -24,12 +24,11 @@ Registry layer:
 
 ## How to use
 
-1. Register the provided or generated asset in `fixtures/<slug>/asset-brief.md`
-   with Asset Manager, including its `origin`.
-2. Author or update the asset with the appropriate Blender specialist.
-3. Run `web-asset-delivery` to optimize and validate the GLB.
-4. Run `web-product-viewer` to prove it loads in a browser.
-5. Update the brief and `qa-report.md` only from observed evidence.
+1. Register the provided or generated package in `Assets/assets/<slug>/asset-brief.md`.
+2. Publish canonical and web exports in the Assets repository.
+3. Pin the reviewed Assets commit in `assets.lock.json`.
+4. Run `npm run assets:sync` and `web-asset-delivery` to validate the pinned outputs.
+5. Run `web-product-viewer` to prove the synchronized web export loads in a browser.
 
 ## Quick start
 
@@ -40,11 +39,12 @@ npm install
 # Validate a canonical GLB
 npm run validate:assets
 
-# Optimize to web GLB
-npm run optimize:assets
+# Sync pinned Assets packages into the disposable fixture surface
+npm run assets:sync
 
-# Check budgets
-npm run check:asset-budgets -- --input fixtures/static-prop/web.glb --profile product
+# Smoke then check budgets
+npm run smoke:viewer -- --metrics-dir .cache/asset-metrics
+npm run check:asset-budgets -- --input fixtures/static-prop/web.glb --profile product --metrics-dir .cache/asset-metrics
 
 # Smoke test in browser
 npm run smoke:viewer
@@ -54,12 +54,12 @@ npm run smoke:viewer
 
 | Asset | Status | Evidence |
 |---|---|---|
-| `flower` | modeled | `fixtures/flower/asset-brief.md` |
-| `static-prop` | qa-passed | `fixtures/static-prop/asset-brief.md` |
-| `web-hero` | qa-passed | `fixtures/web-hero/asset-brief.md` |
+| `flower` | modeled | `Assets/assets/flower/asset-brief.md` |
+| `static-prop` | qa-passed | `Assets/assets/static-prop/asset-brief.md` |
+| `web-hero` | qa-passed | `Assets/assets/web-hero/asset-brief.md` |
 
-These fixtures exercise the delivery pipeline, but `static-prop` and `web-hero`
-are script-generated rather than Blender-authored. That limitation remains a
+The `fixtures/` copies are generated CI surfaces. `static-prop` and `web-hero`
+remain script-generated rather than Blender-authored; that limitation remains a
 milestone blocker.
 
 ## Milestones

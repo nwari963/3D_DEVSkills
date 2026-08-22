@@ -109,15 +109,19 @@ Vitals, but it is required before an M2 workflow is called green.
 
 ## CI contract
 
-`npm run ci` must fail closed in this order:
+The consumer-side `npm run ci` must fail closed in this order:
 
 ```text
-validate:assets
-→ optimize:assets
-→ check:asset-budgets
+assets:sync
+→ validate:assets
 → smoke:viewer
+→ check:asset-budgets
 → lighthouse:ci
 ```
+
+Web optimization and publishing happen in the authoritative Assets repository
+before its commit is pinned. The production repository validates the pinned
+`exports/web.glb`; it does not rewrite `fixtures/<slug>/web.glb`.
 
 Fail on:
 

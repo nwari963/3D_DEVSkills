@@ -21,7 +21,7 @@ brief
 → surface
 → lookdev
 |→ export round-trip QA|
-|→ web optimize|
+|→ pinned web export|
 |→ browser smoke|
 |→ interactive refinement|
 ```
@@ -51,9 +51,9 @@ Each workflow should make its decisions, artifacts, and quality checks visible. 
 ├── CONTRIBUTING.md  # Contribution and quality rules
 ├── LICENSE          # MIT license
 ├── profiles/        # Web asset budgets and thresholds
-├── scripts/         # Validation, optimize, budget, smoke
+├── scripts/         # Sync, validation, budget, smoke
 ├── examples/        # Runnable web viewer proofs
-├── fixtures/        # Registered assets and pipeline outputs
+├── fixtures/        # Generated CI surface from pinned Assets
 └── templates/       # Briefs, QA reports, Lighthouse config
 ```
 
@@ -86,8 +86,8 @@ Each workflow should make its decisions, artifacts, and quality checks visible. 
 
 `skills/asset-manager/SKILL.md` owns the repo asset registry:
 
-- one `fixtures/<slug>/asset-brief.md` per tracked asset;
-- owner, origin, status, tags, source, and output lineage;
+- one `Assets/assets/<slug>/asset-brief.md` per authoritative asset;
+- production lock: `assets.lock.json` with slug, version, commit, and outputs;
 - stage handoffs and evidence-backed readiness decisions.
 
 ## Specialist catalog

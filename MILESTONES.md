@@ -39,8 +39,9 @@ Ordered catalog (M1 contract locked):
 4. Static props (Blender family, reuse existing skill) — **not yet exercised through Blender**
 5. Later: `web-three-scene`, `web-performance-qa`, characters, XR
 
-Asset Manager is the registry authority for `fixtures/*/asset-brief.md`. The
-catalog includes web asset delivery and web runtime specialists. Every specialist
+Asset Manager is the registry authority for `Assets/assets/*/asset-brief.md`,
+with `assets.lock.json` pinning the production dependency. The catalog includes
+web asset delivery and web runtime specialists. Every specialist
 remains `researched-not-exercised` until it passes its stated fixture and QA gates;
 authoring a skill is not department readiness.
 
@@ -50,19 +51,19 @@ Lighthouse CI; and each asset has source, outputs, previews, and a QA report.
 
 **Evidence so far:**
 
-- Registered fixtures pass validate → optimize → budget → smoke:
+- Pinned Assets packages pass sync → validate → smoke → budget:
   - `fixtures/static-prop/` — textured crate, 3 × 512² maps, 1 draw call.
     Report: `fixtures/static-prop/qa-report.md`
   - `fixtures/web-hero/` — factor-only plinth, 4752 tris, 12 draw calls.
     Report: `fixtures/web-hero/qa-report.md`
-- Chain runs as `npm run ci` (validate → budgets → smoke, fails closed).
+- Chain runs as `npm run ci` (sync → validate → smoke → budgets, fails closed).
   Both budget and smoke stages iterate every fixture, not just the first.
 - Budgets are demonstrably enforceable, not decorative: under the stricter
   `mobile` profile the hero correctly FAILS on materials (3 > 2) and draw
   calls (12 > 4).
 
-- Asset Manager briefs now register `flower`, `static-prop`, and `web-hero` with
-  owner, origin, status, tags, source, and output lineage.
+- Assets packages now register `flower`, `static-prop`, and `web-hero` with
+  owner, origin, status, tags, source, outputs, and a pinned production commit.
 
 **Still open before M2 can close:**
 
@@ -70,9 +71,9 @@ Lighthouse CI; and each asset has source, outputs, previews, and a QA report.
   Blender → canonical GLB → web handoff that this layer exists to serve has
   never actually been run. The two-asset-type gate is met mechanically only.
 - **KTX2 is still unexercised.** It requires the external `ktx` binary
-  (Khronos KTX-Software, no Homebrew formula). `optimize-gltf.mjs` detects its
-  absence and falls back to WebP with a warning. WebP cuts transfer size but
-  not GPU memory, so the profile's texture-memory intent is unmet.
+  (Khronos KTX-Software, no Homebrew formula). The Assets-side publishing step
+  must record any WebP fallback; WebP cuts transfer size but not GPU memory, so
+  the profile's texture-memory intent is unmet.
 - **Lighthouse CI is written but not wired** into `npm run ci`; LCP/CLS/INP
   remain unmeasured on every asset.
 - The M0 koi asset referenced above is **not in this repo** and was not found

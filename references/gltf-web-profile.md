@@ -49,4 +49,5 @@ See `profiles/web-defaults.yaml` for the hard thresholds. Override only with evi
 
 - Canonical (Blender output): `canonical.glb`
 - Web-optimized: `web.glb`
-- Put both in `fixtures/<asset-name>/`
+- Put both in `Assets/assets/<asset-name>/exports/`; production sync maps them to
+  `fixtures/<asset-name>/canonical.glb` and `fixtures/<asset-name>/web.glb`.

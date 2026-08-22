@@ -1,189 +1,189 @@
 ---
 name: asset-manager
-description: Authoritative asset coordinator and registry for this repo's 3D production pipeline.
-version: 0.1.0
+description: Coordinate versioned 3D asset packages across the Assets and production repositories.
+version: 0.2.0
 author: NWARI + Hermes Agent
 license: MIT
 platforms: [linux, macos, windows]
 status: tested
 last_exercised: 2026-08-21
-supported_runtimes: [Hermes Agent, filesystem-backed repository]
-required_outputs: [asset-brief.md, tagged asset state, evidence-linked QA report]
-known_limitations: [no separate manifest, no automated registry validator]
+supported_runtimes: [Hermes Agent, filesystem-backed repository, Node.js]
+required_outputs: [asset-brief.md, assets.lock.json, evidence-linked qa-report.md]
+known_limitations: [no remote CI checkout configuration, no content hashes, no asset deletion or dispatch]
 metadata:
   hermes:
-    tags: [3d, glb, assets, tagging, registry, pipeline, coordinator]
+    tags: [3d, glb, assets, tagging, registry, pipeline, coordinator, git]
     category: creative
     related_skills: [3d-asset-creation, modeling-expert, hard-surface-expert, web-asset-delivery, web-product-viewer]
 ---
 
 # Asset Manager
 
-This skill is the **authoritative coordinator** for every 3D asset in this repo.
-Use it when the work touches asset identity, ownership, tags, stage, outputs, or
-registry state. It does not replace the specialist skills; it governs the asset
-lifecycle between them.
+Asset Manager is the authoritative coordination layer for versioned 3D asset
+packages. The separate `Assets` Git repository owns asset content and evidence;
+the production repository consumes a pinned commit through `assets.lock.json`.
+Agents operate the metadata and checks. Humans approve visual gates and release.
 
-## Role
+## Authority and scope
 
-Asset Manager is the official assignee for repo assets. Every asset artifact
-passes through this layer: briefs, canonical GLBs, optimized GLBs, QA reports,
-metrics, previews, and references. The specialist skills still own their phases,
-but Asset Manager owns the **asset record** and decides whether an asset may
-advance to the next stage.
+- Assets owns briefs, source files, canonical exports, web exports, previews,
+  approved metrics snapshots, QA reports, and approval history.
+- The production repository owns pipeline scripts, `assets.lock.json`, and the
+  generated `fixtures/` CI surface.
+- Default local asset root: `../Assets`; override with `ASSET_ROOT`.
+- `fixtures/` is disposable generated output, never a source of truth.
+- Asset Manager does not move, delete, deduplicate, generate, optimize, or
+  dispatch asset work. It registers, checks metadata, blocks advancement, and
+  prepares safe metadata diffs.
 
-## Authority
+## Package contract
 
-- An asset is not considered created until it has an `asset-brief.md` registered
-  under `fixtures/<slug>/`.
-- An asset is not considered optimized until its tags, `qa-report.md`, and
-  `metrics.json` reflect that stage.
-- An asset is not considered web-ready until `web.glb` exists, `npm run ci`
-  passes, smoke metrics are recorded, and status is `qa-passed` or `smoke-passed`.
-- If a specialist skill's completion criterion conflicts with Asset Manager's
-  registry state, the registry state is wrong and must be corrected before work
-  continues.
-
-## Scope
-
-This manager covers provided and generated 3D assets inside this repo, including
-Blender source assets and generated web outputs. It does not govern external files
-or other repositories.
-
-## Asset contract
-
-Every tracked asset lives in `fixtures/<slug>/` and must carry:
+Each authoritative package lives at `Assets/assets/<slug>/`:
 
 ```text
-fixtures/<slug>/
-  asset-brief.md       # required; identity, owner, stage, tags, source, outputs
-  canonical.glb        # required; source of truth, provided or generated
-  web.glb              # optional; optimized delivery asset
-  qa-report.md         # optional; gate results and known simplifications
-  metrics.json         # optional; smoke-test runtime metrics
-  README.md            # optional; human-readable summary
+assets/<slug>/
+  asset-brief.md
+  source/                 # source.blend or deterministic generator
+  exports/canonical.glb   # required for web-targeted packages
+  exports/web.glb        # required for web delivery
+  previews/               # required when visually reviewed
+  qa-report.md            # required release audit trail
+  metrics.json            # approved snapshot only; CI metrics are transient
 ```
 
-An asset is **registered** when `asset-brief.md` exists. An asset is
-**department-ready** when it has passed all applicable gates and status is
-`qa-passed`.
+Required brief frontmatter:
 
-## Registry discovery
-
-`fixtures/*/asset-brief.md` is the source of truth. Discover assets with
-filesystem search:
-
-```bash
-find fixtures -mindepth 2 -maxdepth 2 -name asset-brief.md | sort
-```
-
-Read frontmatter and `## Status` / `## Tags` sections to determine state. Do not
-invent a parallel manifest.
-
-## Required brief frontmatter
-
-Every `asset-brief.md` must include:
-
-```md
+```yaml
 ---
 name: static-prop
+version: 0.1.0
 owner: NWARI
-status: modeled
 origin: generated
+status: qa-passed
 tags: [static-prop, game, product, meshopt, webp]
-source: scripts/generate-static-prop-glb.py
+source: source/generate-static-prop-glb.py
 outputs:
-  - fixtures/static-prop/canonical.glb
-  - fixtures/static-prop/web.glb
+  - exports/canonical.glb
+  - exports/web.glb
+  - qa-report.md
 ---
 ```
 
-Required fields: `name`, `owner`, `status`, `origin`, `tags`, `source`, `outputs`.
+`name`, `origin`, `source`, and `version` are immutable after registration.
+Origins are `provided`, `generated`, or `blender-authored`. Tags are lowercase
+kebab-case. Asset identity is a stable lowercase slug plus semantic version.
 
-Origin values: `provided`, `generated`, `blender-authored`.
+## Production lock
 
-## Status vocabulary
+`assets.lock.json` is the only production-side dependency record:
 
-Use exactly: `briefed`, `modeled`, `textured`, `rendered`, `optimized`,
-`smoke-passed`, `qa-passed`, `blocked`.
+```json
+{
+  "version": 1,
+  "assetsCommit": "<40-character-assets-git-sha>",
+  "assets": [
+    {
+      "slug": "static-prop",
+      "assetVersion": "0.1.0",
+      "package": "assets/static-prop",
+      "outputs": ["exports/canonical.glb", "exports/web.glb", "qa-report.md"]
+    }
+  ]
+}
+```
 
-Advance status only after the owning specialist confirms completion. Never set a
-later status without the evidence files to back it.
+CI checks out `assetsCommit`, then `npm run assets:sync` replaces the generated
+fixture tree. `npm run assets:check` verifies the checkout, lock, package paths,
+outputs, and fixture parity without writing. Registered assets hard-fail when
+missing or mismatched. Unregistered Assets candidates are warnings only.
 
-## Tag vocabulary
+## Lifecycle and gates
 
-Use lowercase, hyphenated tags. Keep them additive; correct errors in
-`qa-report.md`, not by silently rewriting history.
+Use exactly:
 
-- asset family: `static-prop`, `hero`, `character`, `vehicle`, `environment`,
-  `print`, `web`, `ar`
-- target: `game`, `product`, `film`, `web`, `print`
-- technique: `hard-surface`, `organic`, `modular`, `baked`, `procedural`
-- runtime: `three`, `model-viewer`
-- compression: `meshopt`, `draco`, `ktx2`, `webp`
-- profile: `mobile`, `product`, `hero`
+```text
+briefed → modeled → textured → rendered → optimized → smoke-passed → qa-passed
+```
 
-## Stage handoffs
+`blocked` may interrupt any state; recovery returns to the prior valid state.
+Never advance from file existence alone. Each transition requires:
 
-Each stage has one owning specialist and one gate Asset Manager enforces:
+- exact artifact path;
+- inspection tool;
+- observed result;
+- owning specialist evidence;
+- version-linked QA evidence.
 
-| Stage | Owner skill | Gate |
-|---|---|---|
-| brief | `3d-asset-creation` | `asset-brief.md` exists and is approved |
-| model | `modeling-expert` / specialist | `canonical.glb` exists and imports cleanly |
-| surface | `3d-asset-creation` | texture maps assigned in canonical GLB |
-| optimize | `web-asset-delivery` | `web.glb` exists and passes `npm run ci` |
-| smoke | `web-product-viewer` | `metrics.json` shows zero load errors and within-budget draw calls |
-| QA | `web-asset-delivery` / `3d-asset-creation` | `qa-report.md` records every gate pass/fail |
+Human approval is mandatory for visual authority, reference selection, blockout,
+lookdev, and final release. CI cannot replace aesthetic approval.
 
-Before advancing an asset, Asset Manager reads `asset-brief.md` and
-`qa-report.md` and confirms the current stage's evidence is present and current.
+Final release requires every applicable source, canonical export, web export,
+preview inspection, runtime proof, budget result, QA report, and approval. Mark
+items not applicable explicitly; missing applicable artifacts block release.
 
-## Adding a new asset
+## Safe metadata corrections
 
-1. Create `fixtures/<slug>/asset-brief.md` with required frontmatter.
-2. Set `status: briefed` and initial tags.
-3. Hand to the appropriate specialist for the next stage.
-4. Update `status` and `tags` only after the specialist confirms completion.
-5. Record every deliberate simplification in `qa-report.md`.
+Asset Manager may automatically:
 
-## Querying assets
+- normalize tag spelling and case;
+- add `origin` when the source proves it;
+- update status when required evidence exists;
+- repair an output path when the target already exists.
 
-Answer asset questions from registry files only. Common queries:
+It must never alter geometry, exports, owner, version, source, approvals, or QA
+conclusions. It never commits automatically.
 
-- "Which assets are web-ready?" → status `smoke-passed` or `qa-passed`
-- "Which assets need KTX2?" → tag `webp` without `ktx2`
-- "What is the triangle count?" → `metrics.json` or `qa-report.md`
-- "Who owns this asset?" → `owner` in `asset-brief.md`
-- "What stage is this asset at?" → `status` in `asset-brief.md`
+## Blocked-state audit
 
-Do not maintain a separate index document; the fixture directories are the
-registry.
+Keep `status: blocked` in `asset-brief.md`. Record the audit trail in the
+package `qa-report.md`:
 
-## Pitfalls
+| Date | Prior valid state | Reason | Evidence | Recovery action |
+|---|---|---|---|---|
+| | | | | |
 
-- A missing registry entry blocks advancement. If you cannot find an asset via
-  `fixtures/*/asset-brief.md`, stop and register it before continuing.
-- Tags are metadata, not authority. The actual files and `qa-report.md` are the
-  source of truth.
-- Do not downgrade a specialist's gate. If `web.glb` passes budgets but smoke is
-  missing, keep `status: optimized` and report the blocker.
-- Do not create duplicate asset directories for variants. Variants belong under
-  the same slug with dated filenames or subdirectories; the registry stays flat.
+Approval records use the same report:
+
+| Gate | Approver | Date | Version | Artifact evidence | Decision |
+|---|---|---|---|---|---|
+| Visual authority | | | | | pending |
+| Blockout | | | | | pending |
+| Lookdev | | | | | pending |
+| Final release | | | | | pending |
+
+## Adding and discovering assets
+
+1. Discover files under `ASSET_ROOT/assets/` and report unregistered directories
+   as candidates.
+2. Explicitly register a candidate by creating its package brief and evidence.
+3. Run the owning specialist workflow; keep source and exports in the package.
+4. Commit the reviewed Assets package, then update `assets.lock.json` to that
+   exact commit and semantic version.
+5. Run `npm run ci` from the production repository.
+
+Do not auto-register candidates and do not copy authoritative briefs into the
+production repository.
 
 ## Verification
 
-After any registry change, verify discovery:
+From the production repository:
 
 ```bash
-find fixtures -mindepth 2 -maxdepth 2 -name asset-brief.md | sort
+npm run test:assets-sync
+npm run assets:sync
+npm run assets:check
+npm run ci
 ```
 
-For a specific asset, verify the contract:
+Inspect the resulting `fixtures/<slug>/` files and `.cache/asset-metrics/` as
+outputs of the run. CI metrics are transient; approved release metrics belong in
+Assets and require a reviewed metadata change.
 
-```bash
-ls -1 fixtures/<slug>/
-```
+## Known limits
 
-and confirm `asset-brief.md` contains `name`, `owner`, `status`, `origin`,
-`tags`, `source`, and `outputs`.
+- Hosted CI checkout remains a deployment concern until a provider and remote
+  access method are configured.
+- v1 pins one Assets commit for the whole lock file.
+- v1 uses Git commit plus exact paths, not content hashes.
+- Web optimization/publishing belongs to the Assets-side production workflow;
+  this repository validates the pinned web exports and runs the viewer harness.
