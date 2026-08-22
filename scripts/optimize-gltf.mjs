@@ -9,7 +9,8 @@
  * Output: fixtures/<name>/web.glb
  *
  * Uses: weld → dedup → prune → meshopt compress → quantize
- * KTX2 texture compression is deferred to M3 (requires toktx).
+ * Textures use KTX2/Basis when the Khronos `ktx` binary is available;
+ * WebP is a development-only transfer-size fallback when it is absent.
  */
 
 import { execSync } from 'child_process';

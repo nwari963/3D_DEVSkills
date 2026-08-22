@@ -22,7 +22,7 @@
 | TBT | see latest Lighthouse output | ≤ 200ms | CI gate |
 | INP | not measured | ≤ 200ms | field target |
 
-Canonical → optimized: 35.1 KB → 13.2 KB (Meshopt geometry + WebP textures).
+Canonical → optimized: 35.1 KB → 35.2 KB (Meshopt geometry + KTX2/Basis textures).
 
 ## Browser smoke
 
@@ -38,21 +38,17 @@ Runtime metrics in `fixtures/static-prop/metrics.json`.
 
 ## Deliberate simplifications
 
-- **WebP instead of KTX2.** The profile specifies KTX2/Basis. The `ktx` binary
-  from Khronos KTX-Software is not installed and has no Homebrew formula, so
-  `optimize-gltf.mjs` detects its absence and falls back to WebP with a printed
-  warning. This was verified, not assumed: `gltf-transform etc1s` fails with
-  `command -v ktx` returning non-zero.
+- **KTX2/Basis textures.** `ktx v4.4.2` was available during optimization. The
+  generated web GLB contains KTX2 texture payloads and loaded successfully in
+  the browser smoke test.
 - **Procedural textures.** Generated with a stdlib `zlib` PNG writer rather
   than authored in a paint tool, to avoid a Pillow dependency.
 
 ## Known limitations
 
-- **WebP does not reduce GPU memory.** `gltf-transform inspect` reports ~1.4 MB
-  VRAM per 512² texture (~4.2 MB total) and the WebP fallback does not change
-  that — only KTX2 does. Any claim that this asset satisfies the profile's
-  texture-memory intent would be false.
-- **Not Blender-authored.** This closes the two-asset-type gate mechanically,
-  but both fixtures are now script-generated. Neither came through the
-  `3d-asset-creation` workflow the web layer is supposed to consume, so the
-  Blender→web handoff itself is still unexercised.
+- **KTX2 size tradeoff.** The KTX2 output is larger on disk for this tiny fixture,
+  but it exercises the intended GPU-compressed texture path. The profile values
+  measured texture dimensions and browser loading successfully.
+- **Not Blender-authored.** This legacy fixture remains script-generated. The
+  Blender→web handoff is proved by `fixtures/blender-static-prop/` and
+  `fixtures/blender-web-hero/`.

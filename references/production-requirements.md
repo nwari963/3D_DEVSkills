@@ -113,11 +113,14 @@ Vitals, but it is required before an M2 workflow is called green.
 `npm run ci` must fail closed in this order:
 
 ```text
-validate:assets
-→ optimize:assets
-→ check:asset-budgets
-→ smoke:viewer
-→ lighthouse:ci
+validator regression
+→ validate canonical/current assets
+→ optimize
+→ validate optimized assets
+→ browser smoke
+→ budget check
+→ Lighthouse
+→ review-page generation
 ```
 
 Fail on:

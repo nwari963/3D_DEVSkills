@@ -17,17 +17,17 @@ a { color: #7dd3fc; } pre { white-space: pre-wrap; background: #0b0f14; padding:
 <body>
 <h1>static-prop</h1>
 <p><span class="badge">pass</span> Generated from current fixture evidence.</p>
-<p><button id="start">Start review</button> <button id="decision" disabled>Mark decision</button> <span id="elapsed">No review timing recorded.</span></p>
+<p><button id="start">Start review</button> <button id="approve" disabled>Approve</button> <button id="reject" disabled>Reject</button> <span id="elapsed">No review timing recorded.</span></p>
 <p>No primary preview exists.</p>
 <h2>Runtime metrics</h2>
 <table><tbody><tr><th>fixture</th><td>&quot;web.glb&quot;</td></tr>
 <tr><th>profile</th><td>&quot;product&quot;</td></tr>
-<tr><th>capturedAt</th><td>&quot;2026-08-22T00:22:37.799Z&quot;</td></tr>
+<tr><th>capturedAt</th><td>&quot;2026-08-22T00:36:28.974Z&quot;</td></tr>
 <tr><th>drawCalls</th><td>1</td></tr>
 <tr><th>triangles</th><td>12</td></tr>
 <tr><th>textures</th><td>3</td></tr>
 <tr><th>geometries</th><td>1</td></tr>
-<tr><th>frameMs</th><td>17.3</td></tr></tbody></table>
+<tr><th>frameMs</th><td>21.9</td></tr></tbody></table>
 <h2>Artifacts</h2>
 <ul><li><a href="canonical.glb">canonical.glb</a></li>
 <li><a href="web.glb">web.glb</a></li>
@@ -58,7 +58,7 @@ a { color: #7dd3fc; } pre { white-space: pre-wrap; background: #0b0f14; padding:
 | TBT | see latest Lighthouse output | ≤ 200ms | CI gate |
 | INP | not measured | ≤ 200ms | field target |
 
-Canonical → optimized: 35.1 KB → 13.2 KB (Meshopt geometry + WebP textures).
+Canonical → optimized: 35.1 KB → 35.2 KB (Meshopt geometry + KTX2/Basis textures).
 
 ## Browser smoke
 
@@ -74,41 +74,49 @@ Runtime metrics in `fixtures/static-prop/metrics.json`.
 
 ## Deliberate simplifications
 
-- **WebP instead of KTX2.** The profile specifies KTX2/Basis. The `ktx` binary
-  from Khronos KTX-Software is not installed and has no Homebrew formula, so
-  `optimize-gltf.mjs` detects its absence and falls back to WebP with a printed
-  warning. This was verified, not assumed: `gltf-transform etc1s` fails with
-  `command -v ktx` returning non-zero.
+- **KTX2/Basis textures.** `ktx v4.4.2` was available during optimization. The
+  generated web GLB contains KTX2 texture payloads and loaded successfully in
+  the browser smoke test.
 - **Procedural textures.** Generated with a stdlib `zlib` PNG writer rather
   than authored in a paint tool, to avoid a Pillow dependency.
 
 ## Known limitations
 
-- **WebP does not reduce GPU memory.** `gltf-transform inspect` reports ~1.4 MB
-  VRAM per 512² texture (~4.2 MB total) and the WebP fallback does not change
-  that — only KTX2 does. Any claim that this asset satisfies the profile&#39;s
-  texture-memory intent would be false.
-- **Not Blender-authored.** This closes the two-asset-type gate mechanically,
-  but both fixtures are now script-generated. Neither came through the
-  `3d-asset-creation` workflow the web layer is supposed to consume, so the
-  Blender→web handoff itself is still unexercised.
+- **KTX2 size tradeoff.** The KTX2 output is larger on disk for this tiny fixture,
+  but it exercises the intended GPU-compressed texture path. The profile values
+  measured texture dimensions and browser loading successfully.
+- **Not Blender-authored.** This legacy fixture remains script-generated. The
+  Blender→web handoff is proved by `fixtures/blender-static-prop/` and
+  `fixtures/blender-web-hero/`.
 </pre>
 <script>
 const started = document.getElementById('start');
-const decision = document.getElementById('decision');
+const approve = document.getElementById('approve');
+const reject = document.getElementById('reject');
 const elapsed = document.getElementById('elapsed');
+const storageKey = "review-static-prop";
 let startedAt = null;
+const prior = JSON.parse(localStorage.getItem(storageKey) || 'null');
+if (prior) elapsed.textContent = prior.result + ' recorded in ' + prior.elapsedSeconds + 's.';
 started.addEventListener('click', () => {
   startedAt = performance.now();
-  decision.disabled = false;
+  approve.disabled = false;
+  reject.disabled = false;
   elapsed.textContent = 'Review in progress.';
 });
-decision.addEventListener('click', () => {
+function recordDecision(result) {
   if (startedAt === null) return;
   const seconds = Math.round((performance.now() - startedAt) / 100) / 10;
-  elapsed.textContent = 'Decision recorded in ' + seconds + 's.';
-  decision.disabled = true;
-});
+  localStorage.setItem(storageKey, JSON.stringify({
+    fixture: "static-prop", result, elapsedSeconds: seconds,
+    recordedAt: new Date().toISOString()
+  }));
+  elapsed.textContent = result + ' recorded in ' + seconds + 's.';
+  approve.disabled = true;
+  reject.disabled = true;
+}
+approve.addEventListener('click', () => recordDecision('Approved'));
+reject.addEventListener('click', () => recordDecision('Rejected'));
 </script>
 </body>
 </html>

@@ -50,6 +50,15 @@
 - Textures: none on this asset.
 - KTX2 encoder: verified separately on `fixtures/static-prop` with `ktx v4.4.2`.
 
+## Reproduction and identity
+
+- Generate: `/Applications/Blender.app/Contents/MacOS/Blender -b --python scripts/generate-blender-hard-surface-props.py -- --preset static --out fixtures/blender-static-prop`
+- Full gate: `npm run ci`
+- Lighthouse evidence: `.lighthouseci/manifest.json`
+- SHA-256 `source.blend`: `27550ffb210d3664c14427aee92b61a5ff252a1fe01962a834e3740c9a9a0f71`
+- SHA-256 `canonical.glb`: `e0fd0d38260171115de88d5d58184df542ecc2f0bede2cf9ca8dec8837daaac2`
+- SHA-256 `web.glb`: `68d82795a1c19988d322d68c9194ae815749f98e4c96a4c2162a636da7bb66c5`
+
 ## Known limitations
 
 - No animation, LOD, collision, or runtime configurator; none is required by this profile.

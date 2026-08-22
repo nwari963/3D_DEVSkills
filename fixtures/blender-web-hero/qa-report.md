@@ -50,6 +50,15 @@
 - Textures: none on this asset.
 - KTX2 encoder: available as `ktx v4.4.2`; textured fixture optimization passed with KTX2.
 
+## Reproduction and identity
+
+- Generate: `/Applications/Blender.app/Contents/MacOS/Blender -b --python scripts/generate-blender-hard-surface-props.py -- --preset hero --out fixtures/blender-web-hero`
+- Full gate: `npm run ci`
+- Lighthouse evidence: `.lighthouseci/manifest.json`
+- SHA-256 `source.blend`: `a46ebfa7ee755b2c45164bfde99d31372b1fe1c2743035af5481edcc5bf22bf9`
+- SHA-256 `canonical.glb`: `0c54b5a17b7b6f075e41076f6474d949e429126464ee42da8d520f4fce41329f`
+- SHA-256 `web.glb`: `1eb29040b203ad4584af4bb6d676cb02eeb3f7ce179a7731e4136300c3ec6b13`
+
 ## Known limitations
 
 - No animation, LOD, collision, or runtime configurator; none is required by this profile.

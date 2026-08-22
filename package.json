@@ -15,7 +15,7 @@
     "test:validator": "node scripts/test-validate-gltf.mjs",
     "gen:static-fixture": "python3 scripts/generate-static-prop-glb.py",
     "gen:hero-fixture": "python3 scripts/generate-hero-glb.py",
-    "ci": "npm run test:validator && npm run optimize:assets && npm run validate:assets && npm run smoke:viewer && npm run check:asset-budgets && npm run lighthouse:ci && npm run review:generate"
+    "ci": "npm run test:validator && npm run validate:assets && npm run optimize:assets && npm run validate:assets && npm run smoke:viewer && npm run check:asset-budgets && npm run lighthouse:ci && npm run review:generate"
   },
   "devDependencies": {
     "@gltf-transform/cli": "^4.2.0",

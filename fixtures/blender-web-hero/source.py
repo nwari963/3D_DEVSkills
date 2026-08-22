@@ -25,6 +25,8 @@ def parse_args():
     parser = argparse.ArgumentParser()
     parser.add_argument("--preset", choices=("static", "hero"), required=True)
     parser.add_argument("--out", required=True)
+    parser.add_argument("--scale", type=float, default=1.0)
+    parser.add_argument("--bevel-factor", type=float, default=1.0)
     return parser.parse_args(argv)
 
 
@@ -75,6 +77,45 @@ def add_cylinder(name, location, radius, depth, mat, vertices=32):
 
 def look_at(obj, target):
     obj.rotation_euler = (Vector(target) - obj.location).to_track_quat("-Z", "Y").to_euler()
+
+
+def organize_asset(scale, bevel_factor):
+    asset = bpy.data.collections.get("Asset") or bpy.data.collections.new("Asset")
+    if asset.name not in bpy.context.scene.collection.children:
+        bpy.context.scene.collection.children.link(asset)
+    for obj in list(bpy.context.scene.objects):
+        if obj.type != "MESH" or obj.name == "Review_Floor":
+            continue
+        for collection in list(obj.users_collection):
+            collection.objects.unlink(obj)
+        asset.objects.link(obj)
+        obj.scale *= scale
+        for modifier in obj.modifiers:
+            if modifier.type == "BEVEL":
+                modifier.width *= bevel_factor
+
+
+def material_snapshot():
+    result = {}
+    for mat in bpy.data.materials:
+        bsdf = mat.node_tree.nodes.get("Principled BSDF") if mat.use_nodes else None
+        if bsdf:
+            result[mat.name] = (
+                tuple(bsdf.inputs["Base Color"].default_value),
+                bsdf.inputs["Metallic"].default_value,
+                bsdf.inputs["Roughness"].default_value,
+            )
+    return result
+
+
+def restore_materials(snapshot):
+    for name, (color, metallic, roughness) in snapshot.items():
+        mat = bpy.data.materials.get(name)
+        bsdf = mat.node_tree.nodes.get("Principled BSDF") if mat and mat.use_nodes else None
+        if bsdf:
+            bsdf.inputs["Base Color"].default_value = color
+            bsdf.inputs["Metallic"].default_value = metallic
+            bsdf.inputs["Roughness"].default_value = roughness
 
 
 def setup_scene(preset):
@@ -153,6 +194,7 @@ def render_previews(scene, out_dir):
     scene.render.filepath = os.path.join(out_dir, "beauty.png")
     bpy.ops.render.render(write_still=True)
 
+    snapshot = material_snapshot()
     set_clay_materials()
     scene.render.filepath = os.path.join(out_dir, "clay.png")
     bpy.ops.render.render(write_still=True)
@@ -168,6 +210,7 @@ def render_previews(scene, out_dir):
         if obj.name in previous_types:
             obj.display_type = previous_types[obj.name]
 
+    restore_materials(snapshot)
     scene.render.engine = "BLENDER_EEVEE"
 
 
@@ -191,10 +234,11 @@ def main():
     os.makedirs(out_dir, exist_ok=True)
     clear_scene()
     scene = setup_scene(args.preset)
+    organize_asset(args.scale, args.bevel_factor)
     render_previews(scene, out_dir)
-    canonical = export_glb(out_dir)
     blend = os.path.join(out_dir, "source.blend")
     bpy.ops.wm.save_as_mainfile(filepath=blend)
+    canonical = export_glb(out_dir)
     shutil.copy2(os.path.abspath(__file__), os.path.join(out_dir, "source.py"))
     print(f"Generated {args.preset}: {blend}")
     print(f"Canonical GLB: {canonical}")

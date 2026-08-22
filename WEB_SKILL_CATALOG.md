@@ -6,7 +6,7 @@ This is a living plan for the 3D web delivery layer of 3D_DEVSkills.
 
 - **M0** (Blender department foundation): ✅ complete
 - **M1** (department contract): ✅ locked — layer split defined
-- **M2** (web catalog): 🔄 in progress — script fixtures pass; Blender handoff and KTX2 pending
+- **M2** (web catalog): ✅ complete — Blender handoff, KTX2, browser, budget, Lighthouse, and review gates pass
 
 ## The split
 
@@ -23,7 +23,7 @@ Web layer:
 1. Author an asset with the existing `3d-asset-creation` skill.
 2. Run `web-asset-delivery` to optimize and validate the GLB.
 3. Run `web-product-viewer` to prove it loads in a browser.
-4. Run `npm run ci` — optimize, validation, browser, budget, and Lighthouse gates are defined in `package.json`.
+4. Run `npm run ci` — validation, optimization, browser, budget, Lighthouse, and review gates are defined in `package.json`.
 
 ## Quick start
 

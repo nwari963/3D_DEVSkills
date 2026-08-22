@@ -78,7 +78,7 @@ a { color: #7dd3fc; } pre { white-space: pre-wrap; background: #0b0f14; padding:
 <body>
 <h1>${escapeHtml(name)}</h1>
 <p><span class="badge">${escapeHtml(status)}</span> Generated from current fixture evidence.</p>
-<p><button id="start">Start review</button> <button id="decision" disabled>Mark decision</button> <span id="elapsed">No review timing recorded.</span></p>
+<p><button id="start">Start review</button> <button id="approve" disabled>Approve</button> <button id="reject" disabled>Reject</button> <span id="elapsed">No review timing recorded.</span></p>
 ${preview ? `<img class="hero" src="${preview}" alt="Primary preview for ${escapeHtml(name)}">` : '<p>No primary preview exists.</p>'}
 <h2>Runtime metrics</h2>
 <table><tbody>${metricRows}</tbody></table>
@@ -88,20 +88,32 @@ ${preview ? `<img class="hero" src="${preview}" alt="Primary preview for ${escap
 <pre>${escapeHtml(qa || 'No QA report exists yet.')}</pre>
 <script>
 const started = document.getElementById('start');
-const decision = document.getElementById('decision');
+const approve = document.getElementById('approve');
+const reject = document.getElementById('reject');
 const elapsed = document.getElementById('elapsed');
+const storageKey = ${JSON.stringify('review-' + name)};
 let startedAt = null;
+const prior = JSON.parse(localStorage.getItem(storageKey) || 'null');
+if (prior) elapsed.textContent = prior.result + ' recorded in ' + prior.elapsedSeconds + 's.';
 started.addEventListener('click', () => {
   startedAt = performance.now();
-  decision.disabled = false;
+  approve.disabled = false;
+  reject.disabled = false;
   elapsed.textContent = 'Review in progress.';
 });
-decision.addEventListener('click', () => {
+function recordDecision(result) {
   if (startedAt === null) return;
   const seconds = Math.round((performance.now() - startedAt) / 100) / 10;
-  elapsed.textContent = 'Decision recorded in ' + seconds + 's.';
-  decision.disabled = true;
-});
+  localStorage.setItem(storageKey, JSON.stringify({
+    fixture: ${JSON.stringify(name)}, result, elapsedSeconds: seconds,
+    recordedAt: new Date().toISOString()
+  }));
+  elapsed.textContent = result + ' recorded in ' + seconds + 's.';
+  approve.disabled = true;
+  reject.disabled = true;
+}
+approve.addEventListener('click', () => recordDecision('Approved'));
+reject.addEventListener('click', () => recordDecision('Rejected'));
 </script>
 </body>
 </html>

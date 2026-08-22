@@ -1,10 +1,10 @@
 {
   "fixture": "web.glb",
   "profile": "product",
-  "capturedAt": "2026-08-22T00:22:39.479Z",
+  "capturedAt": "2026-08-22T00:36:30.958Z",
   "drawCalls": 12,
   "triangles": 4752,
   "textures": 0,
   "geometries": 1,
-  "frameMs": 29.6
+  "frameMs": 29.7
 }
