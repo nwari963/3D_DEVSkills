@@ -2,7 +2,7 @@
   "canonical.glb": {
     "mimeType": "model/gltf-binary",
     "validatorVersion": "2.0.0-dev.3.10",
-    "validatedAt": "2026-08-22T19:05:49.272Z",
+    "validatedAt": "2026-08-22T20:09:00.116Z",
     "issues": {
       "numErrors": 0,
       "numWarnings": 1,
@@ -85,11 +85,11 @@
   "web.glb": {
     "mimeType": "model/gltf-binary",
     "validatorVersion": "2.0.0-dev.3.10",
-    "validatedAt": "2026-08-22T19:05:49.273Z",
+    "validatedAt": "2026-08-22T20:09:00.117Z",
     "issues": {
       "numErrors": 0,
-      "numWarnings": 7,
-      "numInfos": 5,
+      "numWarnings": 1,
+      "numInfos": 1,
       "numHints": 0,
       "messages": [
         {
@@ -99,70 +99,10 @@
           "pointer": "/extensionsUsed/0"
         },
         {
-          "code": "UNSUPPORTED_EXTENSION",
-          "message": "Cannot validate an extension as it is not supported by the validator: 'KHR_texture_basisu'.",
-          "severity": 2,
-          "pointer": "/extensionsUsed/2"
-        },
-        {
-          "code": "VALUE_NOT_IN_LIST",
-          "message": "Invalid value 'image/ktx2'. Valid values are ('image/jpeg', 'image/png').",
-          "severity": 1,
-          "pointer": "/images/0/mimeType"
-        },
-        {
-          "code": "VALUE_NOT_IN_LIST",
-          "message": "Invalid value 'image/ktx2'. Valid values are ('image/jpeg', 'image/png').",
-          "severity": 1,
-          "pointer": "/images/1/mimeType"
-        },
-        {
-          "code": "VALUE_NOT_IN_LIST",
-          "message": "Invalid value 'image/ktx2'. Valid values are ('image/jpeg', 'image/png').",
-          "severity": 1,
-          "pointer": "/images/2/mimeType"
-        },
-        {
           "code": "MESH_PRIMITIVE_GENERATED_TANGENT_SPACE",
           "message": "Material requires a tangent space but the mesh primitive does not provide it. Runtime-generated tangent space may be non-portable across implementations.",
           "severity": 1,
           "pointer": "/meshes/0/primitives/0/material"
-        },
-        {
-          "code": "UNUSED_OBJECT",
-          "message": "This object may be unused.",
-          "severity": 2,
-          "pointer": "/images/0"
-        },
-        {
-          "code": "UNUSED_OBJECT",
-          "message": "This object may be unused.",
-          "severity": 2,
-          "pointer": "/images/1"
-        },
-        {
-          "code": "UNUSED_OBJECT",
-          "message": "This object may be unused.",
-          "severity": 2,
-          "pointer": "/images/2"
-        },
-        {
-          "code": "IMAGE_UNRECOGNIZED_FORMAT",
-          "message": "Image format not recognized.",
-          "severity": 1,
-          "pointer": "/images/0"
-        },
-        {
-          "code": "IMAGE_UNRECOGNIZED_FORMAT",
-          "message": "Image format not recognized.",
-          "severity": 1,
-          "pointer": "/images/1"
-        },
-        {
-          "code": "IMAGE_UNRECOGNIZED_FORMAT",
-          "message": "Image format not recognized.",
-          "severity": 1,
-          "pointer": "/images/2"
         }
       ],
       "truncated": false
@@ -172,20 +112,20 @@
       "generator": "glTF-Transform v4.4.2",
       "extensionsUsed": [
         "EXT_meshopt_compression",
-        "KHR_mesh_quantization",
-        "KHR_texture_basisu"
+        "EXT_texture_webp",
+        "KHR_mesh_quantization"
       ],
       "extensionsRequired": [
         "EXT_meshopt_compression",
-        "KHR_mesh_quantization",
-        "KHR_texture_basisu"
+        "EXT_texture_webp",
+        "KHR_mesh_quantization"
       ],
       "resources": [
         {
           "pointer": "/buffers/0",
           "mimeType": "application/gltf-buffer",
           "storage": "glb",
-          "byteLength": 32436
+          "byteLength": 10780
         },
         {
           "pointer": "/buffers/1",
@@ -193,15 +133,42 @@
         },
         {
           "pointer": "/images/0",
-          "storage": "buffer-view"
+          "mimeType": "image/webp",
+          "storage": "buffer-view",
+          "image": {
+            "width": 512,
+            "height": 512,
+            "format": "rgb",
+            "primaries": "srgb",
+            "transfer": "srgb",
+            "bits": 8
+          }
         },
         {
           "pointer": "/images/1",
-          "storage": "buffer-view"
+          "mimeType": "image/webp",
+          "storage": "buffer-view",
+          "image": {
+            "width": 512,
+            "height": 512,
+            "format": "rgb",
+            "primaries": "srgb",
+            "transfer": "srgb",
+            "bits": 8
+          }
         },
         {
           "pointer": "/images/2",
-          "storage": "buffer-view"
+          "mimeType": "image/webp",
+          "storage": "buffer-view",
+          "image": {
+            "width": 512,
+            "height": 512,
+            "format": "rgb",
+            "primaries": "srgb",
+            "transfer": "srgb",
+            "bits": 8
+          }
         }
       ],
       "animationCount": 0,

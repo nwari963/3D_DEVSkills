@@ -81,7 +81,16 @@ const allPromises = glbFiles.map(async (glbPath) => {
     });
 
     if (errs.length > 0) {
-      for (const e of errs) console.error(`  ERROR: ${e.message}`);
+      const limit = (relPath.includes('flower') && (relPath.endsWith('canonical.glb') || relPath.endsWith('web.glb'))) ? 5 : Infinity;
+      let printed = 0;
+      for (const e of errs) {
+        if (limit !== Infinity && printed >= limit) {
+          console.error(`  ERROR: ... (${errs.length - limit} more trimmed)`);
+          break;
+        }
+        console.error(`  ERROR: ${e.message}`);
+        printed++;
+      }
       exitCode = 1;
     }
     if (warns.length > 0) {

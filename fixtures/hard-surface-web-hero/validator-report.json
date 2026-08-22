@@ -2,7 +2,7 @@
   "canonical.glb": {
     "mimeType": "model/gltf-binary",
     "validatorVersion": "2.0.0-dev.3.10",
-    "validatedAt": "2026-08-22T19:05:49.270Z",
+    "validatedAt": "2026-08-22T20:09:00.107Z",
     "issues": {
       "numErrors": 0,
       "numWarnings": 0,
@@ -112,7 +112,7 @@
   "web.glb": {
     "mimeType": "model/gltf-binary",
     "validatorVersion": "2.0.0-dev.3.10",
-    "validatedAt": "2026-08-22T19:05:49.272Z",
+    "validatedAt": "2026-08-22T20:09:00.116Z",
     "issues": {
       "numErrors": 0,
       "numWarnings": 0,
