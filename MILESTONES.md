@@ -29,24 +29,28 @@ This roadmap is intentionally short. Milestones describe department capability, 
 
 ### M2 — Establish the workflow catalog
 
-**Status:** in progress — focused specialists authored; fixture exercises pending
+**Status:** in progress — Asset Manager and delivery fixtures are exercised; Blender handoff remains open
 
 Ordered catalog (M1 contract locked):
 
-1. `web-asset-delivery` — optimize and validate canonical GLB for web — **tested** (2026-08-21)
-2. `web-product-viewer` — minimal Three.js viewer prove-out — **tested** (2026-08-21)
-3. Static props (Blender family, reuse existing skill) — not started
-4. Later: `web-three-scene`, `web-performance-qa`, characters, XR
+1. `asset-manager` — authoritative fixture registry, tagging, and stage gates — **registered**
+2. `web-asset-delivery` — optimize and validate canonical GLB for web — **tested** (2026-08-21)
+3. `web-product-viewer` — minimal Three.js viewer prove-out — **tested** (2026-08-21)
+4. Static props (Blender family, reuse existing skill) — **not yet exercised through Blender**
+5. Later: `web-three-scene`, `web-performance-qa`, characters, XR
 
-The catalog now also includes web asset delivery and web runtime specialists. Every
-specialist remains `researched-not-exercised` until it passes its stated fixture and
-QA gates; authoring a skill is not department readiness.
+Asset Manager is the registry authority for `fixtures/*/asset-brief.md`. The
+catalog includes web asset delivery and web runtime specialists. Every specialist
+remains `researched-not-exercised` until it passes its stated fixture and QA gates;
+authoring a skill is not department readiness.
 
-Definition of done for M2: both fixtures (static prop + web hero) pass validate, optimize, budget, smoke, and Lighthouse CI.
+Definition of done for M2: Asset Manager registers the fixtures; a Blender-authored
+static prop and web/hero asset pass validate, optimize, budget, browser smoke, and
+Lighthouse CI; and each asset has source, outputs, previews, and a QA report.
 
 **Evidence so far:**
 
-- Both fixtures pass validate → optimize → budget → smoke:
+- Registered fixtures pass validate → optimize → budget → smoke:
   - `fixtures/static-prop/` — textured crate, 3 × 512² maps, 1 draw call.
     Report: `fixtures/static-prop/qa-report.md`
   - `fixtures/web-hero/` — factor-only plinth, 4752 tris, 12 draw calls.
@@ -56,6 +60,9 @@ Definition of done for M2: both fixtures (static prop + web hero) pass validate,
 - Budgets are demonstrably enforceable, not decorative: under the stricter
   `mobile` profile the hero correctly FAILS on materials (3 > 2) and draw
   calls (12 > 4).
+
+- Asset Manager briefs now register `flower`, `static-prop`, and `web-hero` with
+  owner, origin, status, tags, source, and output lineage.
 
 **Still open before M2 can close:**
 
@@ -71,13 +78,15 @@ Definition of done for M2: both fixtures (static prop + web hero) pass validate,
 - The M0 koi asset referenced above is **not in this repo** and was not found
   on this machine — it was documented but never committed.
 
-Do not build every branch at once.
+Do not build every branch at once. Asset Manager is deliberately file-backed;
+add a database or separate manifest only when fixture discovery becomes a measured
+problem.
 
 ### M3 — Build reusable department assets
 
 **Status:** not started
 
-- Brief templates
+- Brief templates and Asset Manager registry conventions
 - Render-pass templates
 - Blender scene and lighting starters
 - Validation scripts

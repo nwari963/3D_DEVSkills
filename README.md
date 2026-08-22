@@ -44,15 +44,17 @@ Each workflow should make its decisions, artifacts, and quality checks visible. 
 ├── character-deformation-expert/ # Retopology, weights, and pose QA
 ├── 3d-print-expert/ # Physical-output and STL QA
 ├── motion-simulation-expert/ # Bakes, caches, and replay proof
+├── skills/asset-manager/ # Authoritative asset coordinator and registry
+├── skills/web-asset-delivery/ # Web delivery skill (catalog)
+├── skills/web-product-viewer/ # Product viewer skill (catalog)
 ├── MILESTONES.md    # Roadmap and interview decisions
-|├── CONTRIBUTING.md  # Contribution and quality rules|
-|├── LICENSE          # MIT license|
-|├── profiles/        # Web asset budgets and thresholds|
-|├── skills/          # Focused workflow skills (catalog)|
-|├── scripts/         # Validation, optimize, budget, smoke|
-|├── examples/        # Runnable web viewer proofs|
-|├── fixtures/        # CI assets (static prop + web hero)|
-|└── templates/       # Briefs, QA reports, Lighthouse config|
+├── CONTRIBUTING.md  # Contribution and quality rules
+├── LICENSE          # MIT license
+├── profiles/        # Web asset budgets and thresholds
+├── scripts/         # Validation, optimize, budget, smoke
+├── examples/        # Runnable web viewer proofs
+├── fixtures/        # Registered assets and pipeline outputs
+└── templates/       # Briefs, QA reports, Lighthouse config
 ```
 
 ## Current workflow
@@ -81,6 +83,12 @@ Each workflow should make its decisions, artifacts, and quality checks visible. 
 - revision-safe Mirror, Boolean, Bevel, and normal workflows;
 - repeated mechanical components, cutters, pivots, and high/low boundaries;
 - target-view highlight QA for planes, edge radii, and Boolean cuts.
+
+`skills/asset-manager/SKILL.md` owns the repo asset registry:
+
+- one `fixtures/<slug>/asset-brief.md` per tracked asset;
+- owner, origin, status, tags, source, and output lineage;
+- stage handoffs and evidence-backed readiness decisions.
 
 ## Specialist catalog
 
@@ -131,8 +139,13 @@ Success baseline: first reviewable render under 30 minutes, zero known export fa
 
 ## Status
 
-The foundation is public and the department contract is being formalized. The next milestone is expanding the workflow catalog without widening the integration surface prematurely.
+The foundation is public and the department contract is locked. Asset Manager is
+the registry authority; the next milestone is proving Blender-authored assets
+through the existing delivery gates without widening the integration surface.
 
-|Web asset delivery and product viewers are in [`skills/web-asset-delivery/SKILL.md`](skills/web-asset-delivery/SKILL.md) and [`skills/web-product-viewer/SKILL.md`](skills/web-product-viewer/SKILL.md) once those skills land.|
-|
-|See [`MILESTONES.md`](MILESTONES.md) for the locked decisions and roadmap.|
+Web asset delivery, product viewers, and asset coordination are in
+[`skills/web-asset-delivery/SKILL.md`](skills/web-asset-delivery/SKILL.md),
+[`skills/web-product-viewer/SKILL.md`](skills/web-product-viewer/SKILL.md), and
+[`skills/asset-manager/SKILL.md`](skills/asset-manager/SKILL.md).
+
+See [`MILESTONES.md`](MILESTONES.md) for the locked decisions and roadmap.

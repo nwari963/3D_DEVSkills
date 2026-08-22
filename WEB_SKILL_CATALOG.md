@@ -1,12 +1,13 @@
 # 3D_DEVSkills — 3D Web Skill Catalog
 
-This is a living plan for the 3D web delivery layer of 3D_DEVSkills.
+This is the web-delivery view of the 3D_DEVSkills pipeline. Asset ownership and
+stage state are recorded by `skills/asset-manager/SKILL.md`.
 
 ## Current status
 
 - **M0** (Blender department foundation): ✅ complete
 - **M1** (department contract): ✅ locked — layer split defined
-- **M2** (web catalog): 🔄 in progress — scripts and skills drafted, fixtures pending
+- **M2** (web catalog): 🔄 in progress — delivery gates exercised; Blender handoff and Lighthouse remain open
 
 ## The split
 
@@ -16,14 +17,19 @@ Blender layer:
 
 Web layer:
   canonical GLB → optimize → validate → runtime load → accessibility → performance QA
+
+Registry layer:
+  asset-brief.md → tags/status → stage evidence → readiness decision
 ```
 
 ## How to use
 
-1. Author an asset with the existing `3d-asset-creation` skill.
-2. Run `web-asset-delivery` to optimize and validate the GLB.
-3. Run `web-product-viewer` to prove it loads in a browser.
-4. Open a PR — the CI gates (validate, budget, smoke) are defined in `package.json`.
+1. Register the provided or generated asset in `fixtures/<slug>/asset-brief.md`
+   with Asset Manager, including its `origin`.
+2. Author or update the asset with the appropriate Blender specialist.
+3. Run `web-asset-delivery` to optimize and validate the GLB.
+4. Run `web-product-viewer` to prove it loads in a browser.
+5. Update the brief and `qa-report.md` only from observed evidence.
 
 ## Quick start
 
@@ -43,6 +49,18 @@ npm run check:asset-budgets -- --input fixtures/static-prop/web.glb --profile pr
 # Smoke test in browser
 npm run smoke:viewer
 ```
+
+## Registered fixtures
+
+| Asset | Status | Evidence |
+|---|---|---|
+| `flower` | modeled | `fixtures/flower/asset-brief.md` |
+| `static-prop` | qa-passed | `fixtures/static-prop/asset-brief.md` |
+| `web-hero` | qa-passed | `fixtures/web-hero/asset-brief.md` |
+
+These fixtures exercise the delivery pipeline, but `static-prop` and `web-hero`
+are script-generated rather than Blender-authored. That limitation remains a
+milestone blocker.
 
 ## Milestones
 
