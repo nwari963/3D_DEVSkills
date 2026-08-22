@@ -1,7 +1,7 @@
 # Production Requirements — 3D Web Delivery
 
 **Source:** ori-ai
-**Status:** M2 complete (2026-08-21)
+**Status:** M2 technical gates complete; maintainer approval pending
 **Last updated:** 2026-08-21
 
 ## Scope
@@ -158,17 +158,12 @@ M2 proof, updating the milestone note accordingly.
 
 ## M2 closure decision
 
-M2 is **closed**. Evidence includes:
+M2 technical gates pass. Maintainer approval remains pending because the review
+page now records approve/reject and elapsed review time in browser-local storage,
+but no maintainer decision has been recorded in the repository yet.
 
-1. Blender-authored static-prop and web-hero handoffs passed;
-2. KTX2 was exercised on the textured fixture with `ktx v4.4.2`;
-3. `npm run ci` passed validator regression, optimization, validation, browser smoke,
-   budgets, Lighthouse, and generated review pages;
-4. QA reports link every BLEND, GLB, preview, metrics file, and test result to the
-   active fixture versions;
-5. primary previews were visually inspected and clean-scene GLB imports passed.
-
-The historical koi remains unavailable and is not required for current evidence.
+Once approved, record the decision and timing in the active QA report before
+promoting the milestone to complete.
 
 No configurator, scroll-driven hero, R3F scene, XR implementation, custom
 renderer, physics, or automatic LOD system is required for M2.

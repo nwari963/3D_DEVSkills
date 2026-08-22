@@ -75,7 +75,7 @@ hard failures.
 
 ## Current evidence
 
-M2 is complete. The repository now records the full Blender-to-web handoff:
+M2 technical gates are complete; maintainer approval is pending. The repository now records the full Blender-to-web handoff:
 
 - `fixtures/blender-static-prop/` — Blender 5.2 source `.blend` and deterministic
   `source.py`, canonical/optimized GLBs, previews, metrics, and QA report;

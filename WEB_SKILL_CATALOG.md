@@ -6,7 +6,7 @@ This is a living plan for the 3D web delivery layer of 3D_DEVSkills.
 
 - **M0** (Blender department foundation): ✅ complete
 - **M1** (department contract): ✅ locked — layer split defined
-- **M2** (web catalog): ✅ complete — Blender handoff, KTX2, browser, budget, Lighthouse, and review gates pass
+- **M2** (web catalog): ✅ technical gates complete — pending maintainer approval
 
 ## The split
 

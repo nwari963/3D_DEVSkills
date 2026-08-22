@@ -62,9 +62,8 @@ intake → references → brief → blockout → production → surface
 ```
 
 The historical floating-koi run is not committed and is not accepted as current
-repository evidence. M2 is now closed with Blender-authored static-prop and web-hero
-handoffs, KTX2 exercise evidence, browser smoke, Lighthouse, and generated review
-pages.
+repository evidence. M2 technical gates are complete; maintainer approval remains
+pending for the current handoff package.
 
 ## Current department contract
 

@@ -29,7 +29,7 @@ This roadmap is intentionally short. Milestones describe department capability, 
 
 ### M2 — Establish the workflow catalog
 
-**Status:** complete (2026-08-21)
+**Status:** technical gates complete; maintainer approval pending
 
 Ordered catalog (M1 contract locked):
 
