@@ -153,14 +153,17 @@ M2 proof, updating the milestone note accordingly.
 
 ## M2 closure decision
 
-M2 is **not closed** by script-generated fixtures alone. Close it after:
+**Status: complete for M2's technical gate (2026-08-22).**
 
-1. the two Blender-authored handoffs pass;
-2. KTX2 is exercised on the textured fixture or the result is explicitly marked
-   conditional and M2 remains open for the texture-memory gate;
-3. `npm run ci` includes the Lighthouse stage and fails on the thresholds above;
-4. the QA reports link every BLEND, GLB, preview, metrics file, and test result
-   to the same fixture version.
+The two Blender-authored handoffs now pass source generation, canonical export,
+clean-scene import, KTX2 optimization, validation, profile budget, browser smoke,
+and Lighthouse. Their fixture directories contain the source BLEND, deterministic
+`bpy` generator, canonical and optimized GLBs, preview set, current validator
+report, metrics, round-trip artifact, and QA report.
+
+`npm run ci` runs optimize → validate → budget → smoke → Lighthouse. This closure
+does not promote unrelated workflow families or replace later human authority for
+portfolio-grade assets.
 
 No configurator, scroll-driven hero, R3F scene, XR implementation, custom
 renderer, physics, or automatic LOD system is required for M2.

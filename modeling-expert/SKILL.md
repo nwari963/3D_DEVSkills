@@ -1,7 +1,7 @@
 ---
 name: modeling-expert
 description: Optimize Blender modeling, topology, and procedural reuse.
-version: 0.1.1
+version: 0.1.2
 author: NWARI + Hermes Agent
 license: MIT
 platforms: [linux, macos, windows]

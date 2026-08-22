@@ -8,8 +8,8 @@
  */
 
 import { validateBytes } from 'gltf-validator';
-import { readdirSync, statSync, readFileSync, existsSync } from 'fs';
-import { join } from 'path';
+import { readdirSync, statSync, readFileSync, writeFileSync } from 'fs';
+import { basename, dirname, join } from 'path';
 
 const root = join(new URL('.', import.meta.url).pathname.replace(/\/[^/]*$/, ''), '..');
 const fixturesDir = join(root, 'fixtures');
@@ -37,25 +37,48 @@ const profile = readFileSync(join(root, 'profiles', 'web-defaults.yaml'), 'utf-8
 const supportedExts = new Set();
 for (const line of profile.split('\n')) {
   const m = line.match(/^\s+(\w+):\s*\[([^\]]+)\]/);
-  if (m) for (const ext of m[2].split(',').map(s => s.trim())) supportedExts.add(ext);
+  if (m) supportedExts.add(m[1]);
 }
 
 let exitCode = 0;
+const reports = new Map();
 const allPromises = glbFiles.map(async (glbPath) => {
   const relPath = glbPath.replace(root + '/', '');
   console.log(`\nValidating: ${relPath}`);
   try {
     const buf = readFileSync(glbPath);
     const result = await validateBytes(buf);
-    const errs = result.errors || [];
-    const warns = result.warnings || [];
-    const extsRequired = result.extensionsRequired || [];
+    const messages = result.issues?.messages || [];
+    const errs = messages.filter((message) => message.severity === 0);
+    const warns = messages.filter((message) => message.severity === 1);
+    const extsRequired = result.info?.extensionsRequired || [];
 
     for (const ext of extsRequired) {
       if (!supportedExts.has(ext)) {
         errs.push({ message: `Extension ${ext} is in extensionsRequired but not listed as supported in web-defaults.yaml` });
       }
     }
+
+    if (!result.info?.hasDefaultScene) {
+      errs.push({ message: 'GLB has no default scene' });
+    }
+
+    const messagesForReport = [...messages];
+    for (const err of errs) {
+      if (!messages.includes(err)) messagesForReport.push({ ...err, severity: 0 });
+    }
+    reports.set(dirname(glbPath), {
+      ...(reports.get(dirname(glbPath)) || {}),
+      [basename(glbPath)]: {
+        ...result,
+        issues: {
+          ...result.issues,
+          numErrors: errs.length,
+          numWarnings: warns.length,
+          messages: messagesForReport,
+        },
+      },
+    });
 
     if (errs.length > 0) {
       for (const e of errs) console.error(`  ERROR: ${e.message}`);
@@ -67,7 +90,7 @@ const allPromises = glbFiles.map(async (glbPath) => {
     if (errs.length === 0 && warns.length === 0) {
       console.log(`  OK — no errors, no warnings`);
     }
-    console.log(`  Scenes: ${result.document?.defaultScene ? 'has default' : 'NO DEFAULT SCENE'}`);
+    console.log(`  Default scene: ${result.info?.hasDefaultScene ? 'present' : 'MISSING'}`);
   } catch (err) {
     console.error(`  FAILED: ${err.message}`);
     exitCode = 1;
@@ -75,6 +98,9 @@ const allPromises = glbFiles.map(async (glbPath) => {
 });
 
 Promise.all(allPromises).then(() => {
+  for (const [fixtureDir, report] of reports) {
+    writeFileSync(join(fixtureDir, 'validator-report.json'), `${JSON.stringify(report, null, 2)}\n`);
+  }
   console.log(`\nValidation complete. ${glbFiles.length} file(s). Exit code: ${exitCode}`);
   process.exit(exitCode);
 });

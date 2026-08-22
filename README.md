@@ -107,9 +107,10 @@ department-ready only after the stated representative fixture and QA evidence ex
 
 The workflow asks what the render is for before selecting a render package. It offers 1:1, 4:5, 16:9, 9:16, 2.39:1, and custom aspect ratios, plus draft, preview, standard, 4K, and custom resolution tiers.
 
-## Test baseline
+## Historical test baseline
 
-The workflow has been exercised on a floating koi asset:
+The workflow was previously exercised on a floating koi asset; its artifacts are
+not present in this repository and do not count as current M2 evidence:
 
 - 256 triangles under a 2,000-triangle budget
 - Eevee clay, wireframe, and beauty renders
@@ -131,8 +132,11 @@ Success baseline: first reviewable render under 30 minutes, zero known export fa
 
 ## Status
 
-The foundation is public and the department contract is being formalized. The next milestone is expanding the workflow catalog without widening the integration surface prematurely.
+M2's technical catalog gate is complete: two Blender-authored hard-surface fixtures
+pass source generation, export/re-import QA, optimization, validation, budgets,
+browser smoke, and Lighthouse. M3 can now improve reusable assets and contributor
+experience without widening the runtime surface.
 
-|Web asset delivery and product viewers are in [`skills/web-asset-delivery/SKILL.md`](skills/web-asset-delivery/SKILL.md) and [`skills/web-product-viewer/SKILL.md`](skills/web-product-viewer/SKILL.md) once those skills land.|
+|Web asset delivery and product viewers are documented in [`skills/web-asset-delivery/SKILL.md`](skills/web-asset-delivery/SKILL.md) and [`skills/web-product-viewer/SKILL.md`](skills/web-product-viewer/SKILL.md).|
 |
 |See [`MILESTONES.md`](MILESTONES.md) for the locked decisions and roadmap.|

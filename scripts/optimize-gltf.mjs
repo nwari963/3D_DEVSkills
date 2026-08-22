@@ -73,7 +73,7 @@ for (const canonical of canons) {
 
   try {
     const cmd = `npx gltf-transform optimize "${canonical}" "${outPath}"` +
-                ` --compress meshopt --flatten true --instance true --join false` +
+                ` --compress meshopt --flatten true --instance true --join true` +
                 ` --texture-compress ${textureMode}`;
     console.log(`  Running: ${cmd}`);
     execSync(cmd, { cwd: root, stdio: 'inherit' });

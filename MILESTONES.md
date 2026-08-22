@@ -29,47 +29,49 @@ This roadmap is intentionally short. Milestones describe department capability, 
 
 ### M2 — Establish the workflow catalog
 
-**Status:** in progress — focused specialists authored; fixture exercises pending
+**Status:** complete — Blender-authored static-prop and web-hero exercises passed the full delivery chain (2026-08-22)
 
 Ordered catalog (M1 contract locked):
 
 1. `web-asset-delivery` — optimize and validate canonical GLB for web — **tested** (2026-08-21)
 2. `web-product-viewer` — minimal Three.js viewer prove-out — **tested** (2026-08-21)
-3. Static props (Blender family, reuse existing skill) — not started
+3. Hard-surface static prop + web hero (Blender family) — **tested** (2026-08-22)
 4. Later: `web-three-scene`, `web-performance-qa`, characters, XR
 
-The catalog now also includes web asset delivery and web runtime specialists. Every
-specialist remains `researched-not-exercised` until it passes its stated fixture and
-QA gates; authoring a skill is not department readiness.
+The catalog includes web asset delivery, web runtime, and hard-surface production
+evidence. This closes M2's technical catalog gate only; later workflow promotion
+still requires its own stated authority and reuse evidence.
 
-Definition of done for M2: both fixtures (static prop + web hero) pass validate, optimize, budget, smoke, and Lighthouse CI.
+Definition of done for M2: one Blender-authored static prop and one Blender-authored
+web hero pass source generation, clean-scene re-import, optimize, validate, budget,
+browser smoke, and Lighthouse CI.
 
-**Evidence so far:**
+**Verified evidence:**
 
-- Both fixtures pass validate → optimize → budget → smoke:
-  - `fixtures/static-prop/` — textured crate, 3 × 512² maps, 1 draw call.
-    Report: `fixtures/static-prop/qa-report.md`
-  - `fixtures/web-hero/` — factor-only plinth, 4752 tris, 12 draw calls.
-    Report: `fixtures/web-hero/qa-report.md`
-- Chain runs as `npm run ci` (validate → budgets → smoke, fails closed).
-  Both budget and smoke stages iterate every fixture, not just the first.
-- Budgets are demonstrably enforceable, not decorative: under the stricter
-  `mobile` profile the hero correctly FAILS on materials (3 > 2) and draw
-  calls (12 > 4).
+- `fixtures/hard-surface-static-prop/` — Blender 5.2 source, canonical GLB,
+  clean-scene re-import, beauty/clay/wireframe evidence, 3,176 triangles, and
+  2 runtime draw calls. Mobile budget and mobile browser smoke both pass.
+- `fixtures/hard-surface-web-hero/` — Blender 5.2 source, canonical GLB,
+  clean-scene re-import, beauty/clay/wireframe evidence, 3,568 source triangles,
+  3 runtime draw calls, and product browser smoke pass.
+- `ktx v4.4.2` is installed and `npm run optimize:assets` uses KTX2. The
+  textured fixture exercises KTX2 texture conversion; hard-surface fixtures
+  intentionally have no texture images.
+- `npm run ci` now runs optimize → validate → budget → smoke → Lighthouse and
+  passes across all five current fixtures.
+- `npm run test:validator` proves each hard-surface fixture receives a fresh
+  per-fixture `validator-report.json` after validation.
+- Browser and render inspection passed for both hard-surface fixtures; no
+  clipping, overlap, missing components, or visible Boolean/bevel failure found.
 
-**Still open before M2 can close:**
+**Known limitations:**
 
-- **Neither fixture is Blender-authored.** Both are script-generated, so the
-  Blender → canonical GLB → web handoff that this layer exists to serve has
-  never actually been run. The two-asset-type gate is met mechanically only.
-- **KTX2 is still unexercised.** It requires the external `ktx` binary
-  (Khronos KTX-Software, no Homebrew formula). `optimize-gltf.mjs` detects its
-  absence and falls back to WebP with a warning. WebP cuts transfer size but
-  not GPU memory, so the profile's texture-memory intent is unmet.
-- **Lighthouse CI is written but not wired** into `npm run ci`; LCP/CLS/INP
-  remain unmeasured on every asset.
-- The M0 koi asset referenced above is **not in this repo** and was not found
-  on this machine — it was documented but never committed.
+- The bundled validator emits non-failing warnings for the existing textured
+  KTX2 fixture and tangent-space use. The two M2 hard-surface fixtures validate
+  with zero errors and zero warnings; KTX2 warnings remain recorded rather than
+  being misrepresented as errors.
+- The historical M0 koi asset remains absent from this repository; it is not
+  evidence for M2.
 
 Do not build every branch at once.
 

@@ -16,9 +16,9 @@ This report evaluates the current Blender hard-surface modeling and topology pat
 1. **General modeling / topology path** (`modeling-expert`).
 2. **Hard-surface-specific construction / shading / highlight QA path** (`hard-surface-expert`).
 
-**Bottom line:** the current split is directionally correct, but the hard-surface specialist is not yet department-ready. It lacks exercised fixture evidence, missing hard-gate ties to the existing delivery contract, and two conditional promotion-ready candidates remain `hold` in `research/3d-workflows/inbox.md` instead of being either promoted with explicit limits or rejected.
+**Bottom line:** the current split is directionally correct, but the hard-surface specialist is not yet department-ready. It lacks exercised fixture evidence and explicit hard-gate ties to the existing delivery contract. The inbox contains no modeling or hard-surface candidates awaiting review; its two current `hold` entries concern glTF materials and GPU instancing and are outside this report's scope.
 
-**Highest-leverage recommendation:** promote the Boolean-and-cleanup candidate with a hard constraint (`Manifold` first, `Exact` only when needed, `Hole Tolerant Exact` only as a documented escape hatch) and promote the cleanup-and-topology candidate with explicit scope limits (`Limited Dissolve` for planar cleanup, `Merge by Distance` for duplicate/overlap repair, `Decimate`/`Remesh` as measured reductions, not default retopology replacements).
+**Highest-leverage recommendation:** retain the existing Boolean constraints (`Manifold` inputs first, `Exact` only when needed, non-manifold tolerance only as an escape hatch), add cleanup guidance with explicit scope limits, and exercise the workflow on one hard-surface static prop.
 
 ---
 
@@ -33,8 +33,8 @@ Assess whether the current modeling and hard-surface workflows can support the M
 |---|---|---|---|---|---|---|
 | Q1 | Is `modeling-expert` sufficient for hard-surface topology QA? | High | Medium | None | Yes | Answered |
 | Q2 | Does `hard-surface-expert` meet department-ready evidence requirements? | High | Low | None | Yes | Answered |
-| Q3 | Should the Boolean candidate be promoted, held, or rejected? | High | Low | Q2 | Yes | Open |
-| Q4 | Should the cleanup/retopology candidate be promoted, held, or rejected? | High | Medium | Q1 | Yes | Open |
+| Q3 | Does the existing Boolean rule need a patch? | High | Low | Q2 | Yes | Answered: no |
+| Q4 | Should cleanup guidance be added directly from this reviewed report? | High | Medium | Q1 | Yes | Answered: yes |
 | Q5 | Should the current `SKILL.md` `v1 boundary` be tightened for hard-surface work? | Medium | Medium | Q3, Q4 | No | Deferred |
 
 ### 1.3 Authoritative sources read
@@ -72,7 +72,7 @@ The current repository already ships a coherent skill architecture with:
 
 What is missing:
 - exercised hard-surface QA evidence,
-- promotion of the two held candidates,
+- explicit cleanup-operator guidance,
 - explicit GLB handoff control for hard-surface Boolean cleanup,
 - a static-prop exercise record in `hard-surface-expert`.
 
@@ -168,7 +168,7 @@ Apply the existing project ladder:
 3. Stdlib/native Blender? Yes.
 4. Existing dependency? Yes, validator and fixtures already exist.
 
-**Assessment:** the right fix is not a new add-on or script; it is promotion of held candidates and one static-prop hard-surface exercise.
+**Assessment:** the right fix is not a new add-on or script; it is the reviewed cleanup guidance plus one static-prop hard-surface exercise.
 
 ### 5.3 Minimal hard-surface QA gate
 For any hard-surface asset, the minimum additional gate is:
@@ -214,10 +214,10 @@ No semantic version bump is warranted yet. The correct next action is promotion/
 - No recorded clay/wireframe/highlight QA evidence for a hard-surface fixture.
 
 ### 7.3 Proposed changes, ranked by size and impact
-1. **Small:** decide the two held candidates in the inbox. Either promote with explicit limits or reject with reason. Estimated effort: <1 hour.
-2. **Small:** add one Boolean-manifold hard rule to `hard-surface-expert`. Estimated effort: small patch.
+1. **Completed:** add cleanup/operator guidance to `modeling-expert`.
+2. **No change needed:** the Boolean manifold/solver constraints already exist in `hard-surface-expert`.
 3. **Medium:** run one static-prop hard-surface exercise and record outputs (`source.blend`, clay, wireframe, QA report). Estimated effort: one focused work session.
-4. **Medium:** add cleanup/operator guidance to `modeling-expert` and tie hard-surface Boolean cleanup to GLB handoff QA.
+4. **Medium:** tie hard-surface Boolean cleanup to GLB handoff QA during that exercise.
 5. **Skip:** new add-ons, custom scripts, JSON schemas, or MCP integrations. None are required for M2 or department-ready status.
 
 ### 7.4 Risk if unchanged
@@ -257,8 +257,8 @@ No semantic version bump is warranted yet. The correct next action is promotion/
 
 ### 9.1 Decision
 Advance hard-surface modeling/topology maturity by:
-1. resolving the two held inbox candidates with explicit promotion or rejection,
-2. tightening `hard-surface-expert` Boolean rules and handoff wording,
+1. adding cleanup guidance to `modeling-expert`,
+2. retaining the existing `hard-surface-expert` Boolean rules,
 3. completing one exercised hard-surface static-prop fixture before claiming department-ready status.
 
 ### 9.2 Why
@@ -274,14 +274,13 @@ Advance hard-surface modeling/topology maturity by:
 ### 9.4 Inquiry Project outcomes
 - Q1: Answered. `modeling-expert` is sufficient as the general modeling owner; hard-surface should remain a focused specialist with explicit handoffs.
 - Q2: Answered. `hard-surface-expert` is not department-ready until exercised.
-- Q3: Open. Recommend promote Boolean candidate with hard constraints.
-- Q4: Open. Recommend promote cleanup candidate with scope limits.
-- Q5: Deferred. Revisit after Q3 and Q4 are decided.
+- Q3: Answered. No Boolean patch required; the hard constraints already exist.
+- Q4: Answered. User approved direct implementation of cleanup guidance from this reviewed report.
+- Q5: Deferred. Revisit after the hard-surface exercise.
 
 ### 9.5 Required outputs
 - `research/asset-creation/hard-surface-modeling-topology-report.md` — this report.
-- Updated `research/3d-workflows/inbox.md` review decisions.
-- One `hard-surface-expert` patch after promotion decision.
+- `modeling-expert/SKILL.md` v0.1.2 with cleanup guidance.
 - One exercised hard-surface fixture record when ready.
 
 ### 9.6 Artifact lineage
@@ -299,7 +298,7 @@ Advance hard-surface modeling/topology maturity by:
 **High** on diagnosis and recommendation order; **Medium** on exact effort estimates for exercise work, because fixture exercise depends on visual review time that varies by asset complexity.
 
 ### 9.9 Next action
-Decide the two held candidates in `research/3d-workflows/inbox.md` and schedule one static-prop hard-surface exercise with clay/wireframe/QA outputs.
+Run one static-prop hard-surface exercise with clay/wireframe/QA outputs. Leave the unrelated glTF-material and GPU-instancing inbox holds for their own target-specific reviews.
 
 ---
 
@@ -317,17 +316,13 @@ Decide the two held candidates in `research/3d-workflows/inbox.md` and schedule 
 
 ## Appendix A — Recommended Promotion Patches
 
-These are the smallest patches that would move the two held candidates from `hold` to promoted state.
+These are the smallest reviewed changes. They are direct report decisions, not promotions of inbox candidates.
 
-### A.1 Boolean candidate
-Add to `hard-surface-expert/SKILL.md` Boolean section:
-- require manifold inputs first;
-- default to `Simple`/`Fast` solver only when inputs are clean;
-- switch to `Exact` when overlap requires it;
-- enable `Hole Tolerant Exact` only as a documented escape hatch with measured cost.
+### A.1 Boolean review
+No patch applied. `hard-surface-expert/SKILL.md` already requires manifold inputs, conditional use of Exact, and non-manifold tolerance only when Exact visibly fails.
 
-### A.2 Cleanup/retopology candidate
-Promoted into `modeling-expert/SKILL.md` as the `#### Cleanup operators` section with operator guidance and explicit hard-surface limits on `Remesh` and `Decimate`.
+### A.2 Cleanup/retopology decision
+Implemented in `modeling-expert/SKILL.md` v0.1.2 as the `#### Cleanup operators` section with operator guidance and explicit hard-surface limits on `Remesh` and `Decimate`.
 
 ---
 
