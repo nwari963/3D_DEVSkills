@@ -1,0 +1,45 @@
+{
+  "asset": "hard-surface-static-prop",
+  "profile": "mobile",
+  "source_blend": "fixtures/hard-surface-static-prop/source.blend",
+  "object_count": 14,
+  "triangles": 3176,
+  "materials": 2,
+  "uv_meshes": 14,
+  "non_manifold_edges": {
+    "Case_Body": 0,
+    "Lid_Panel": 0,
+    "Front_Rail": 0,
+    "Vent_01": 0,
+    "Vent_02": 0,
+    "Vent_03": 0,
+    "Vent_04": 0,
+    "Fastener_01": 0,
+    "Fastener_02": 0,
+    "Fastener_03": 0,
+    "Fastener_04": 0,
+    "Handle_Left": 0,
+    "Handle_Right": 0,
+    "Handle_Grip": 0
+  },
+  "bounds_min": [
+    -1.2000000476837158,
+    -0.89000004529953,
+    0.0
+  ],
+  "bounds_max": [
+    1.2000000476837158,
+    0.8450000286102295,
+    0.8199999928474426
+  ],
+  "dimensions": [
+    2.4000000953674316,
+    1.7350000739097595,
+    0.8199999928474426
+  ],
+  "boolean_solver": "EXACT",
+  "linked_data_groups": {
+    "fasteners": 4,
+    "vents": 4
+  }
+}

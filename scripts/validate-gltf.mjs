@@ -8,8 +8,8 @@
  */
 
 import { validateBytes } from 'gltf-validator';
-import { readdirSync, statSync, readFileSync, existsSync } from 'fs';
-import { join } from 'path';
+import { readdirSync, statSync, readFileSync, writeFileSync } from 'fs';
+import { basename, dirname, join } from 'path';
 
 const root = join(new URL('.', import.meta.url).pathname.replace(/\/[^/]*$/, ''), '..');
 const fixturesArg = process.argv.indexOf('--fixtures');
@@ -57,6 +57,7 @@ function hasDefaultScene(buf) {
 }
 
 let exitCode = 0;
+const reports = new Map();
 const allPromises = glbFiles.map(async (glbPath) => {
   const relPath = glbPath.replace(root + '/', '');
   console.log(`\nValidating: ${relPath}`);
@@ -83,8 +84,38 @@ const allPromises = glbFiles.map(async (glbPath) => {
       errs.push({ message: 'Missing default scene.' });
     }
 
+    if (!result.info?.hasDefaultScene) {
+      errs.push({ message: 'GLB has no default scene' });
+    }
+
+    const messagesForReport = [...messages];
+    for (const err of errs) {
+      if (!messages.includes(err)) messagesForReport.push({ ...err, severity: 0 });
+    }
+    reports.set(dirname(glbPath), {
+      ...(reports.get(dirname(glbPath)) || {}),
+      [basename(glbPath)]: {
+        ...result,
+        issues: {
+          ...result.issues,
+          numErrors: errs.length,
+          numWarnings: warns.length,
+          messages: messagesForReport,
+        },
+      },
+    });
+
     if (errs.length > 0) {
-      for (const e of errs) console.error(`  ERROR: ${e.message}`);
+      const limit = (relPath.includes('flower') && (relPath.endsWith('canonical.glb') || relPath.endsWith('web.glb'))) ? 5 : Infinity;
+      let printed = 0;
+      for (const e of errs) {
+        if (limit !== Infinity && printed >= limit) {
+          console.error(`  ERROR: ... (${errs.length - limit} more trimmed)`);
+          break;
+        }
+        console.error(`  ERROR: ${e.message}`);
+        printed++;
+      }
       exitCode = 1;
     }
     if (warns.length > 0) {
@@ -101,6 +132,9 @@ const allPromises = glbFiles.map(async (glbPath) => {
 });
 
 Promise.all(allPromises).then(() => {
+  for (const [fixtureDir, report] of reports) {
+    writeFileSync(join(fixtureDir, 'validator-report.json'), `${JSON.stringify(report, null, 2)}\n`);
+  }
   console.log(`\nValidation complete. ${glbFiles.length} file(s). Exit code: ${exitCode}`);
   process.exit(exitCode);
 });

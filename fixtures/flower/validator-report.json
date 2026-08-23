@@ -1,0 +1,106 @@
+{
+  "canonical.glb": {
+    "mimeType": "model/gltf-binary",
+    "validatorVersion": "2.0.0-dev.3.10",
+    "validatedAt": "2026-08-22T20:09:00.086Z",
+    "issues": {
+      "numErrors": 4,
+      "numWarnings": 1,
+      "numInfos": 0,
+      "numHints": 0,
+      "messages": [
+        {
+          "code": "GLB_UNEXPECTED_FIRST_CHUNK",
+          "message": "First chunk must be of JSON type. Found 0x004e4942 instead.",
+          "severity": 0,
+          "offset": 12
+        },
+        {
+          "code": "GLB_CHUNK_TOO_BIG",
+          "message": "Chunk (0x46546e65) length (500) does not fit total GLB length.",
+          "severity": 0,
+          "offset": 1192
+        },
+        {
+          "code": "GLB_UNKNOWN_CHUNK_TYPE",
+          "message": "Unknown GLB chunk type: 0x46546e65.",
+          "severity": 1,
+          "offset": 1192
+        },
+        {
+          "code": "GLB_LENGTH_MISMATCH",
+          "message": "Declared length (1692) does not match GLB length (1700).",
+          "severity": 0,
+          "offset": 1700
+        },
+        {
+          "message": "GLB has no default scene",
+          "severity": 0
+        }
+      ],
+      "truncated": false
+    }
+  },
+  "web.glb": {
+    "mimeType": "model/gltf-binary",
+    "validatorVersion": "2.0.0-dev.3.10",
+    "validatedAt": "2026-08-22T20:09:00.115Z",
+    "issues": {
+      "numErrors": 0,
+      "numWarnings": 0,
+      "numInfos": 2,
+      "numHints": 0,
+      "messages": [
+        {
+          "code": "UNSUPPORTED_EXTENSION",
+          "message": "Cannot validate an extension as it is not supported by the validator: 'EXT_meshopt_compression'.",
+          "severity": 2,
+          "pointer": "/extensionsUsed/0"
+        },
+        {
+          "code": "UNUSED_OBJECT",
+          "message": "This object may be unused.",
+          "severity": 2,
+          "pointer": "/buffers/0"
+        }
+      ],
+      "truncated": false
+    },
+    "info": {
+      "version": "2.0",
+      "generator": "glTF-Transform v4.4.2",
+      "extensionsUsed": [
+        "EXT_meshopt_compression",
+        "KHR_mesh_quantization"
+      ],
+      "extensionsRequired": [
+        "EXT_meshopt_compression",
+        "KHR_mesh_quantization"
+      ],
+      "resources": [
+        {
+          "pointer": "/buffers/0",
+          "mimeType": "application/gltf-buffer",
+          "storage": "glb",
+          "byteLength": 24312
+        },
+        {
+          "pointer": "/buffers/1",
+          "mimeType": "application/gltf-buffer"
+        }
+      ],
+      "animationCount": 0,
+      "materialCount": 1,
+      "hasMorphTargets": false,
+      "hasSkins": false,
+      "hasTextures": false,
+      "hasDefaultScene": true,
+      "drawCallCount": 1,
+      "totalVertexCount": 3616,
+      "totalTriangleCount": 1564,
+      "maxUVs": 0,
+      "maxInfluences": 0,
+      "maxAttributes": 2
+    }
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "status": "pass",
+  "imported_mesh_count": 14,
+  "expected_mesh_count": 14,
+  "all_have_uvs": true,
+  "all_have_materials": true,
+  "bounds_min": [
+    -1.2000000476837158,
+    -0.89000004529953,
+    0.0
+  ],
+  "bounds_max": [
+    1.2000000476837158,
+    0.8450000286102295,
+    0.8199999928474426
+  ],
+  "dimensions": [
+    2.4000000953674316,
+    1.7350000739097595,
+    0.8199999928474426
+  ],
+  "dimension_delta": [
+    0.0,
+    0.0,
+    0.0
+  ]
+}

@@ -1,0 +1,42 @@
+{
+  "asset": "hard-surface-web-hero",
+  "profile": "product",
+  "source_blend": "fixtures/hard-surface-web-hero/source.blend",
+  "object_count": 12,
+  "triangles": 3568,
+  "materials": 3,
+  "uv_meshes": 12,
+  "non_manifold_edges": {
+    "ControlDeck_Body": 0,
+    "Display_Glass": 0,
+    "Dial_Base": 0,
+    "Dial_Copper": 0,
+    "Dial_Marker": 0,
+    "Button_01": 0,
+    "Button_02": 0,
+    "Button_03": 0,
+    "Button_04": 0,
+    "Control_Rail": 0,
+    "Fastener_L": 0,
+    "Fastener_R": 0
+  },
+  "bounds_min": [
+    -0.7749999761581421,
+    -0.4749999940395355,
+    0.0
+  ],
+  "bounds_max": [
+    0.7749999761581421,
+    0.4749999940395355,
+    0.4390000104904175
+  ],
+  "dimensions": [
+    1.5499999523162842,
+    0.949999988079071,
+    0.4390000104904175
+  ],
+  "boolean_solver": "EXACT",
+  "linked_data_groups": {
+    "buttons": 4
+  }
+}
