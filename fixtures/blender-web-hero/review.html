@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>3D Review — blender-web-hero</title>
+<style>
+:root { color-scheme: dark; font-family: system-ui, sans-serif; }
+body { max-width: 1100px; margin: 0 auto; padding: 24px; background: #10141b; color: #edf2f7; }
+h1 { margin-bottom: 4px; } h2 { margin-top: 28px; }
+.badge { display: inline-block; padding: 4px 10px; border-radius: 999px; background: #166534; }
+.hero { max-width: 640px; width: 100%; border-radius: 10px; border: 1px solid #334155; }
+table { border-collapse: collapse; width: 100%; } th, td { text-align: left; padding: 8px; border-bottom: 1px solid #334155; }
+a { color: #7dd3fc; } pre { white-space: pre-wrap; background: #0b0f14; padding: 16px; border-radius: 8px; overflow: auto; }
+</style>
+</head>
+<body>
+<h1>blender-web-hero</h1>
+<p><span class="badge">pass</span> Generated from current fixture evidence.</p>
+<p><button id="start">Start review</button> <button id="approve" disabled>Approve</button> <button id="reject" disabled>Reject</button> <span id="elapsed">No review timing recorded.</span></p>
+<img class="hero" src="beauty.png" alt="Primary preview for blender-web-hero">
+<h2>Runtime metrics</h2>
+<table><tbody><tr><th>fixture</th><td>&quot;web.glb&quot;</td></tr>
+<tr><th>profile</th><td>&quot;product&quot;</td></tr>
+<tr><th>capturedAt</th><td>&quot;2026-08-22T00:55:14.495Z&quot;</td></tr>
+<tr><th>drawCalls</th><td>6</td></tr>
+<tr><th>triangles</th><td>1192</td></tr>
+<tr><th>textures</th><td>0</td></tr>
+<tr><th>geometries</th><td>5</td></tr>
+<tr><th>frameMs</th><td>16.7</td></tr></tbody></table>
+<h2>Artifacts</h2>
+<ul><li><a href="asset-brief.md">asset-brief.md</a></li>
+<li><a href="source.blend">source.blend</a></li>
+<li><a href="source.py">source.py</a></li>
+<li><a href="canonical.glb">canonical.glb</a></li>
+<li><a href="web.glb">web.glb</a></li>
+<li><a href="beauty.png">beauty.png</a></li>
+<li><a href="clay.png">clay.png</a></li>
+<li><a href="wireframe.png">wireframe.png</a></li>
+<li><a href="metrics.json">metrics.json</a></li>
+<li><a href="qa-report.md">qa-report.md</a></li></ul>
+<h2>QA report</h2>
+<pre># QA Report — Blender Web Hero Handoff
+
+**Asset:** blender-web-hero
+**Profile:** produc
+**Runtime:** Three.js/WebGL2
+**Status:** pass
+
+## Artifact lineage
+
+- Source BLEND: `source.blend`
+- Deterministic source: `source.py`
+- Canonical export: `canonical.glb`
+- Optimized export: `web.glb`
+- Primary preview: `beauty.png`
+- Supporting previews: `clay.png`, `wireframe.png`
+
+## Metrics
+
+| Metric | Measured | Limit | Result |
+|---|---:|---:|---|
+| Canonical GLB | 81.9 KB | — | pass |
+| Optimized GLB | 13.8 KB | 3 MB | pass |
+| Runtime triangles | 1,192 | 75,000 | pass |
+| Runtime draw calls | 6 | 12 | pass |
+| Materials | 1 | 4 | pass |
+| Max texture | none | 2048² | pass |
+| Animations | 0 | 0 | pass |
+| Validator errors | 0 | 0 | pass |
+| Browser console errors | 0 | 0 | pass |
+| Lighthouse | LCP 903 ms; CLS 0; TBT 0 ms; performance 100%; accessibility 100%; best practices 96% | configured threshold | pass |
+
+## Browser smoke
+
+- Viewer: `examples/vanilla-three-viewer`
+- Load success: yes
+- Failed requests: none
+- Missing resources: none
+- Runtime metrics: `metrics.json`
+
+## Visual review
+
+- Beauty preview: generated and inspected as the primary presentation artifact.
+- Clay preview: generated for form review.
+- Wireframe preview: generated for topology review.
+- Clean-scene GLB import: pass — Blender 5.2 imported 6 mesh objects.
+
+## Compression
+
+- Geometry: Meshopt.
+- Textures: none on this asset.
+- KTX2 encoder: available as `ktx v4.4.2`; textured fixture optimization passed with KTX2.
+
+## Reproduction and identity
+
+- Generate: `/Applications/Blender.app/Contents/MacOS/Blender -b --python scripts/generate-blender-hard-surface-props.py -- --preset hero --out fixtures/blender-web-hero`
+- Full gate: `npm run ci`
+- Lighthouse evidence: `.lighthouseci/manifest.json`
+- SHA-256 `source.blend`: `a46ebfa7ee755b2c45164bfde99d31372b1fe1c2743035af5481edcc5bf22bf9`
+- SHA-256 `canonical.glb`: `0c54b5a17b7b6f075e41076f6474d949e429126464ee42da8d520f4fce41329f`
+- SHA-256 `web.glb`: `1eb29040b203ad4584af4bb6d676cb02eeb3f7ce179a7731e4136300c3ec6b13`
+
+## Known limitations
+
+- No animation, LOD, collision, or runtime configurator; none is required by this profile.
+- Lighthouse passed in the latest CI run: LCP 903 ms, CLS 0, TBT 0 ms.
+</pre>
+<script>
+const started = document.getElementById('start');
+const approve = document.getElementById('approve');
+const reject = document.getElementById('reject');
+const elapsed = document.getElementById('elapsed');
+const storageKey = "review-blender-web-hero";
+let startedAt = null;
+const prior = JSON.parse(localStorage.getItem(storageKey) || 'null');
+if (prior) elapsed.textContent = prior.result + ' recorded in ' + prior.elapsedSeconds + 's.';
+started.addEventListener('click', () => {
+  startedAt = performance.now();
+  approve.disabled = false;
+  reject.disabled = false;
+  elapsed.textContent = 'Review in progress.';
+});
+function recordDecision(result) {
+  if (startedAt === null) return;
+  const seconds = Math.round((performance.now() - startedAt) / 100) / 10;
+  localStorage.setItem(storageKey, JSON.stringify({
+    fixture: "blender-web-hero", result, elapsedSeconds: seconds,
+    recordedAt: new Date().toISOString()
+  }));
+  elapsed.textContent = result + ' recorded in ' + seconds + 's.';
+  approve.disabled = true;
+  reject.disabled = true;
+}
+approve.addEventListener('click', () => recordDecision('Approved'));
+reject.addEventListener('click', () => recordDecision('Rejected'));
+</script>
+</body>
+</html>

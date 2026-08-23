@@ -13,6 +13,10 @@ Add a workflow when it solves a recurring 3D production problem, such as:
 - validating an engine export;
 - opening and reviewing artifacts consistently.
 
+Authoritative asset packages belong in the separate `Assets` repository. This
+repository consumes them through `assets.lock.json`; `fixtures/` is generated CI
+output and must not become a second asset registry.
+
 Do not add a one-off task narrative, a private project assumption, or a tool requirement that the workflow does not need.
 
 ## Workflow quality bar
@@ -37,7 +41,7 @@ For rendering workflows, document the render purpose, engine, aspect ratio, reso
 4. Update the README or project definition when the repository’s mission changes.
 5. Exercise the workflow against a real or representative asset.
 6. Include actual outputs or validation evidence when practical.
-7. Commit with a clear message and open a pull request.
+7. Commit with a clear message and open a pull request when the maintainer asks.
 
 ## Naming
 
@@ -68,7 +72,7 @@ Contributions are made under the repository’s MIT license.
 
 ## Catalog evolution
 
-1. New workflow = new `skills/<name>/SKILL.md`. Do not grow root `SKILL.md` past Blender authoring.
+1. New workflow = new `skills/<name>/SKILL.md`. Keep root `SKILL.md` focused on Blender lifecycle and gates.
 2. A skill that only routes to siblings is forbidden.
 3. Promote draft → tested after one real fixture; → department-ready after two asset types + human gate + CI green.
 4. If a script and a skill disagree, the script wins; patch the skill the same PR.
@@ -120,7 +124,7 @@ npx gltf-transform etc1s input.glb output.glb
 # Should show: texture compression enabled (KTX2)
 ```
 
-**When ktx is absent, WebP is the fallback.** The optimizer prints:
+**When ktx is absent, WebP is the fallback.** Assets-side publishing must record:
 
 ```
 NOTE: `ktx` binary not found — falling back to WebP for textures.
@@ -129,8 +133,3 @@ NOTE: `ktx` binary not found — falling back to WebP for textures.
 
 Do not report a WebP build as satisfying the profile's texture-memory budget;
 GPU memory is unchanged by WebP compression.
-
-If you bump `@gltf-transform/cli` and it starts depending on a sharp line that
-already includes the fix, drop the override rather than carrying it forever —
-and re-run `npm run ci`, since sharp is a native binary and a bad resolution
-fails at import time, not install time.

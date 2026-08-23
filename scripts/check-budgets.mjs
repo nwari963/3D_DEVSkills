@@ -68,10 +68,12 @@ function parseYaml(path) {
 const args = process.argv.slice(2);
 let inputFile = '';
 let profileName = 'product';
+let metricsDir = join(root, '.cache', 'asset-metrics');
 
 for (let i = 0; i < args.length; i++) {
   if (args[i] === '--input' && args[i + 1]) { inputFile = args[++i]; }
   else if (args[i] === '--profile' && args[i + 1]) { profileName = args[++i]; }
+  else if (args[i] === '--metrics-dir' && args[i + 1]) { metricsDir = args[++i]; }
 }
 
 // ── Resolve targets ─────────────────────────────────────────────────────────
@@ -219,7 +221,7 @@ for (const target of targets) {
 
   // Runtime draw calls, when the smoke test has recorded them.
   let drawCalls = null;
-  const metricsPath = join(dirname(target), 'metrics.json');
+  const metricsPath = join(metricsDir, basename(dirname(target)), 'metrics.json');
   if (existsSync(metricsPath)) {
     try { drawCalls = JSON.parse(readFileSync(metricsPath, 'utf-8')).drawCalls ?? null; } catch {}
   }

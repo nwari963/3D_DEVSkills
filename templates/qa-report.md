@@ -1,5 +1,8 @@
 # QA Report — Web Asset Delivery
 
+This is a consumer verification report. The authoritative release report and
+approval history live beside the asset in the separate `Assets` repository.
+
 **Asset:** [name]
 **Profile:** [mobile | product | hero]
 **Date:** [YYYY-MM-DD]
@@ -19,7 +22,8 @@
 | Draw calls (runtime) | | | |
 | LCP | | ≤ 2.5s | |
 | CLS | | ≤ 0.10 | |
-| INP | | ≤ 200ms | |
+| TBT | | ≤ 200ms | Lighthouse CI |
+| INP | | ≤ 200ms | field data only |
 
 ## Browser smoke
 
@@ -27,6 +31,7 @@
 - Load success: [yes/no]
 - Console errors: [list or "none"]
 - Visual sanity: [pass/fail]
+- Runtime metrics: `.cache/asset-metrics/[slug]/metrics.json`
 
 ## Deliberate simplifications
 

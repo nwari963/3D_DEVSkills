@@ -14,7 +14,7 @@ This roadmap is intentionally short. Milestones describe department capability, 
 - Render-purpose, pass, aspect-ratio, and resolution intake added
 - Automatic artifact-opening policy added
 - Interactive refinement sequence added
-- Floating koi workflow test completed with validated GLB output
+- Historical floating-koi run documented; artifacts are unavailable and are not current evidence
 
 ## Proposed milestones
 
@@ -29,62 +29,67 @@ This roadmap is intentionally short. Milestones describe department capability, 
 
 ### M2 — Establish the workflow catalog
 
-**Status:** complete — Blender-authored static-prop and web-hero exercises passed the full delivery chain (2026-08-22)
+**Status:** technical gates complete; maintainer approval pending
 
 Ordered catalog (M1 contract locked):
 
-1. `web-asset-delivery` — optimize and validate canonical GLB for web — **tested** (2026-08-21)
-2. `web-product-viewer` — minimal Three.js viewer prove-out — **tested** (2026-08-21)
-3. Hard-surface static prop + web hero (Blender family) — **tested** (2026-08-22)
-4. Later: `web-three-scene`, `web-performance-qa`, characters, XR
+1. `asset-manager` — authoritative fixture registry, tagging, and stage gates — **registered**
+2. `web-asset-delivery` — optimize and validate canonical GLB for web — **tested** (2026-08-21)
+3. `web-product-viewer` — minimal Three.js verification harness — **tested** (2026-08-21)
+4. Blender-authored handoff fixtures — **tested**
+5. Generated HTML review pages — **tested**
+6. Later: `web-three-scene`, `web-performance-qa`, characters, XR
 
-The catalog includes web asset delivery, web runtime, and hard-surface production
-evidence. This closes M2's technical catalog gate only; later workflow promotion
-still requires its own stated authority and reuse evidence.
+Asset Manager is the registry authority for `Assets/assets/*/asset-brief.md`,
+with `assets.lock.json` pinning the production dependency. The catalog remains
+intentionally narrow; the web viewer is a QA harness, not a product framework.
+Specialist research may continue in parallel, but findings remain draft until
+the maintainer assigns an exercise; authoring a skill is not department readiness.
 
-Definition of done for M2: one Blender-authored static prop and one Blender-authored
-web hero pass source generation, clean-scene re-import, optimize, validate, budget,
-browser smoke, and Lighthouse CI.
+Definition of done for M2: Asset Manager registers the fixtures through
+`assets.lock.json`; Blender-authored static prop and web/hero assets pass
+sync, validate, budget, browser smoke checks plus the standalone Lighthouse
+and review-page gates; and each asset has source, outputs, previews, and a QA report.
 
-**Verified evidence:**
+**Evidence:**
 
-- `fixtures/hard-surface-static-prop/` — Blender 5.2 source, canonical GLB,
-  clean-scene re-import, beauty/clay/wireframe evidence, 3,176 triangles, and
-  2 runtime draw calls. Mobile budget and mobile browser smoke both pass.
-- `fixtures/hard-surface-web-hero/` — Blender 5.2 source, canonical GLB,
-  clean-scene re-import, beauty/clay/wireframe evidence, 3,568 source triangles,
-  3 runtime draw calls, and product browser smoke pass.
-- `ktx v4.4.2` is installed and `npm run optimize:assets` uses KTX2. The
-  textured fixture exercises KTX2 texture conversion; hard-surface fixtures
-  intentionally have no texture images.
-- `npm run ci` now runs optimize → validate → budget → smoke → Lighthouse and
-  passes across all five current fixtures.
-- `npm run test:validator` proves each hard-surface fixture receives a fresh
-  per-fixture `validator-report.json` after validation.
-- Browser and render inspection passed for both hard-surface fixtures; no
-  clipping, overlap, missing components, or visible Boolean/bevel failure found.
+- `fixtures/blender-static-prop/` — Blender 5.2 source BLEND + deterministic
+  `source.py`, canonical GLB, Meshopt web GLB, previews, metrics, and QA report.
+  Runtime: 756 triangles, 7 draw calls, 1 material.
+- `fixtures/blender-web-hero/` — Blender 5.2 source BLEND + deterministic
+  `source.py`, canonical GLB, Meshopt web GLB, previews, metrics, and QA report.
+  Runtime: 1,192 triangles, 6 draw calls, 1 material.
+- Pinned Assets packages pass sync → validate → smoke → budget for `flower`,
+  `static-prop`, and `web-hero`, each registered with owner, origin, status,
+  tags, source, outputs, and a pinned production commit in `assets.lock.json`.
+  Web-delivery exercises use the KTX2 texture path (`ktx v4.4.2` verified).
+- Chain runs as `npm run ci` (asset sync → validate → smoke → budgets, fails
+  closed); `test:validator`, `lighthouse:ci`, and `review:generate` run as
+  standalone gates. Both budget and smoke stages iterate every fixture.
+- Budgets are demonstrably enforceable, not decorative: under the stricter
+  `mobile` profile the hero correctly FAILS on materials (3 > 2) and draw
+  calls (12 > 4).
+- Latest Lighthouse gate: LCP 903 ms, CLS 0, TBT 0 ms, performance 100%,
+  accessibility 100%, best practices 96%.
+- Generated review entrypoints: `fixtures/*/review.html`.
 
-**Known limitations:**
+The historical M0 koi asset is not in this repository and is not current evidence.
 
-- The bundled validator emits non-failing warnings for the existing textured
-  KTX2 fixture and tangent-space use. The two M2 hard-surface fixtures validate
-  with zero errors and zero warnings; KTX2 warnings remain recorded rather than
-  being misrepresented as errors.
-- The historical M0 koi asset remains absent from this repository; it is not
-  evidence for M2.
-
-Do not build every branch at once.
+Do not build every branch at once. Asset Manager is deliberately file-backed;
+add a database or separate manifest only when fixture discovery becomes a measured
+problem.
 
 ### M3 — Build reusable department assets
 
-**Status:** not started
+**Status:** in progress
 
-- Brief templates
-- Render-pass templates
-- Blender scene and lighting starters
-- Validation scripts
-- Export profiles
-- Artifact review conventions
+- ✅ Brief templates (`templates/asset-brief.md`, `templates/qa-report.md`, `templates/lighthouse-budget.json`)
+- ✅ Render-pass templates (`templates/render-pass.md`)
+- ✅ Blender scene starter (`scripts/generate-preview.py`) — produces clay/beauty/wireframe PNGs + source BLEND
+- ✅ Export profiles (`profiles/export-product.md`, `profiles/render-product.md`)
+- ✅ Review checklist (`templates/review-checklist.md`)
+- ✅ First evidence: `starters/product-static/` (clay.png, beauty.png, wireframe.png, source.blend, asset-brief.md)
+- ⏳ Validation scripts (already covered by the M2 toolchain: asset sync check, validate, smoke, budgets)
 
 ### M4 — Prove repeatability
 

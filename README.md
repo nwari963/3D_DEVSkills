@@ -1,126 +1,110 @@
 # 3D DEVSkills
 
-**Reusable, reviewable 3D workflows for building and shipping Blender assets.**
+**Reusable, reviewable workflows for Blender asset production and web delivery.**
 
-3D DEVSkills is a public 3D Department Deployment repository. It collects practical workflows, standards, and validation habits that help artists and agents move from a brief to a trustworthy 3D handoff.
+3D DEVSkills turns a creative or product brief into staged Blender work,
+reviewable artifacts, validated exports, and a clean downstream handoff.
 
 ## Start here
 
-1. Read [`PROJECT.md`](PROJECT.md) for the department mission and operating model.
-2. Read [`SKILL.md`](SKILL.md) for the complete Blender asset workflow.
-3. Read [`MILESTONES.md`](MILESTONES.md) for current maturity and roadmap decisions.
-4. Use [`CONTRIBUTING.md`](CONTRIBUTING.md) before adding a workflow or changing a gate.
+1. Read [`PROJECT.md`](PROJECT.md) for the department contract.
+2. Use [`SKILL.md`](SKILL.md) for an end-to-end Blender asset.
+3. Load one specialist from [`skills/`](skills/) only when its bottleneck exists.
+4. Read [`MILESTONES.md`](MILESTONES.md) for current evidence and blockers.
 
-## Core workflow
-
-```text
-brief
-→ visual authority
-→ blockout
-→ production geometry
-→ surface
-→ lookdev
-|→ export round-trip QA|
-|→ web optimize|
-|→ browser smoke|
-|→ interactive refinement|
-```
-
-Each workflow should make its decisions, artifacts, and quality checks visible. The goal is not to automate away taste; it is to remove avoidable production ambiguity.
-
-## Repository contents
+## Production path
 
 ```text
-3D_DEVSkills/
-├── PROJECT.md       # Mission, scope, department model
-├── README.md        # Public entry point
-├── SKILL.md         # Canonical 3D asset-creation workflow
-├── modeling-expert/ # Focused modeling and topology specialist
-├── hard-surface-expert/ # Boolean, bevel, and hard-surface specialist
-├── web-asset-delivery-expert/ # Validated Blender-to-browser delivery
-├── web-3d-runtime-expert/ # Accessible, performant 3D viewers
-├── modular-environment-expert/ # Grid kits, reuse, and instancing
-├── product-lookdev-expert/ # Product and hero-render presentation
-├── character-deformation-expert/ # Retopology, weights, and pose QA
-├── 3d-print-expert/ # Physical-output and STL QA
-├── motion-simulation-expert/ # Bakes, caches, and replay proof
-├── MILESTONES.md    # Roadmap and interview decisions
-|├── CONTRIBUTING.md  # Contribution and quality rules|
-|├── LICENSE          # MIT license|
-|├── profiles/        # Web asset budgets and thresholds|
-|├── skills/          # Focused workflow skills (catalog)|
-|├── scripts/         # Validation, optimize, budget, smoke|
-|├── examples/        # Runnable web viewer proofs|
-|├── fixtures/        # CI assets (static prop + web hero)|
-|└── templates/       # Briefs, QA reports, Lighthouse config|
+brief → visual authority → blockout approval → production geometry
+→ surface → lookdev → source BLEND + canonical export → delivery QA
 ```
 
-## Current workflow
+Web delivery continues without replacing Blender:
 
-`SKILL.md` covers:
+```text
+pinned asset sync → validate → browser smoke → budgets → Lighthouse
+```
 
-- Asset intake and profile routing
-- External or Hermes-generated 2D references
-- Topology, UV, PBR, baking, and export questions
-- Render purpose, engine, pass, aspect-ratio, and resolution selection
-- Blockout and production gates
-- Automatic opening and inspection of primary artifacts
-- Interactive Blender render refinement
-- GLB/FBX/OBJ/USD/STL delivery and round-trip QA
+## Canonical skills
 
-`modeling-expert/SKILL.md` specializes the modeling phase:
+| Skill | Owns | Status |
+|---|---|---|
+| [`3d-asset-creation`](SKILL.md) | Lifecycle, gates, artifact lineage, final QA | tested |
+| [`modeling-expert`](skills/modeling-expert/SKILL.md) | Form, topology, retopology, modifiers, reuse | tested |
+| [`hard-surface-expert`](skills/hard-surface-expert/SKILL.md) | Booleans, bevels, normals, mechanical highlight QA | researched-not-exercised |
+| [`product-lookdev-expert`](skills/product-lookdev-expert/SKILL.md) | Product/hero camera, lighting, materials, rendering | researched-not-exercised |
+| [`modular-environment-expert`](skills/modular-environment-expert/SKILL.md) | Grid kits, snapping, shared modules, instancing | researched-not-exercised |
+| [`character-deformation-expert`](skills/character-deformation-expert/SKILL.md) | Deformation topology, weights, test poses | researched-not-exercised |
+| [`motion-simulation-expert`](skills/motion-simulation-expert/SKILL.md) | Motion, caches, bakes, replay evidence | researched-not-exercised |
+| [`3d-print-expert`](skills/3d-print-expert/SKILL.md) | Print constraints, Mesh Analysis, STL QA | researched-not-exercised |
+| [`web-asset-delivery`](skills/web-asset-delivery/SKILL.md) | Canonical GLB, optimization, validation, budgets | tested |
+| [`web-product-viewer`](skills/web-product-viewer/SKILL.md) | Browser loading, fallback, accessibility, performance | tested |
+| [`asset-manager`](skills/asset-manager/SKILL.md) | Asset registry, production lock, stage handoffs | tested |
 
-- camera-driven blockout and detail budgeting;
-- symmetry, repetition, modifiers, and procedural reuse;
-- target-specific topology and retopology decisions;
-- deterministic Blender execution and modeling QA;
-- an evidence-backed research loop that keeps new advice in review before promotion.
+The root workflow orchestrates the lifecycle but is not a router-only skill. A
+specialist stops at its named handoff; the root keeps approvals and artifact
+lineage coherent.
 
-`hard-surface-expert/SKILL.md` owns manufactured-form construction:
+## Web profiles
 
-- revision-safe Mirror, Boolean, Bevel, and normal workflows;
-- repeated mechanical components, cutters, pivots, and high/low boundaries;
-- target-view highlight QA for planes, edge radii, and Boolean cuts.
+| Profile | Optimized GLB | Triangles | Draw calls | Materials | Max texture |
+|---|---:|---:|---:|---:|---:|
+| Mobile/background | 1 MB | 25k | 4 | 2 | 1024² |
+| Product/portfolio | 3 MB | 75k | 12 | 4 | 2048² |
+| Desktop hero | 6 MB | 150k | 24 | 6 | 2048² |
 
-## Specialist catalog
+Meshopt is the geometry default. KTX2/Basis is the production texture path;
+WebP is a local transfer-size fallback and does not satisfy GPU-memory goals.
 
-All catalog specialists begin **researched-not-exercised**. They become
-department-ready only after the stated representative fixture and QA evidence exist.
+## Run the executable gates
 
-| Specialist | Owns |
-|---|---|
-| `web-asset-delivery-expert` | Canonical/optimized GLB, validation, budgets, browser smoke tests |
-| `web-3d-runtime-expert` | Viewer runtime choice, accessibility, fallbacks, and performance |
-| `modular-environment-expert` | Grid kits, collection reuse, instancing, and delivery boundaries |
-| `product-lookdev-expert` | Product/hero camera, lighting, preview/final rendering, and review |
-| `character-deformation-expert` | Retopology, armature boundary, test poses, and deformation QA |
-| `3d-print-expert` | Print constraints, Mesh Analysis, STL export, and re-import QA |
-| `motion-simulation-expert` | Mechanisms, caches/bakes, frame evidence, and replay QA |
+`skills/asset-manager/SKILL.md` owns the repo asset registry:
 
-## Render defaults
+- one `Assets/assets/<slug>/asset-brief.md` per authoritative asset;
+- production lock: `assets.lock.json` with slug, version, commit, and outputs;
+- stage handoffs and evidence-backed readiness decisions.
 
-- **Workbench** for clay and topology review
-- **Eevee** for interactive and fast material previews
-- **Cycles** for high-fidelity final work
-- **PNG/JPEG** for lightweight previews
-- **OpenEXR** for multi-layer passes and compositing
+```bash
+npm install --include=dev
+npm run ci
+```
 
-The workflow asks what the render is for before selecting a render package. It offers 1:1, 4:5, 16:9, 9:16, 2.39:1, and custom aspect ratios, plus draft, preview, standard, 4K, and custom resolution tiers.
+`npm run ci` runs:
 
-## Historical test baseline
+```text
+asset sync → validate → browser smoke → budget check
+```
 
-The workflow was previously exercised on a floating koi asset; its artifacts are
-not present in this repository and do not count as current M2 evidence:
+Missing default scenes, validator errors, unsupported required extensions,
+budget overruns, browser/runtime errors, and Lighthouse assertion failures are
+hard failures.
 
-- 256 triangles under a 2,000-triangle budget
-- Eevee clay, wireframe, and beauty renders
-- 25,792-byte GLB export
-- Clean-scene GLB round-trip import
-- Validated BLEND, GLB, source script, previews, and JSON report
+## Current evidence
 
-Skill version: **1.3.5**
+M2 technical gates are complete; maintainer approval is pending. The repository now records the full Blender-to-web handoff:
 
-## Current direction
+- `fixtures/blender-static-prop/` — Blender 5.2 source `.blend` and deterministic
+  `source.py`, canonical/optimized GLBs, previews, metrics, and QA report;
+- `fixtures/blender-web-hero/` — matching Blender-authored handoff evidence;
+- `fixtures/static-prop/` and `fixtures/web-hero/` — web-delivery exercises synced
+  from the pinned Assets repository (KTX2 texture path using `ktx v4.4.2`);
+- `npm run ci` passes asset sync, validation, browser smoke, and budget checks;
+  `test:validator`, `lighthouse:ci`, and `review:generate` run as standalone gates;
+- latest Lighthouse: LCP 903 ms, CLS 0, TBT 0 ms, performance 100%, accessibility
+  100%, best practices 96%;
+- generated review entrypoints: `fixtures/*/review.html`.
+
+Research may continue in parallel, but findings remain draft until NWARI assigns a
+real exercise. The web layer remains asset-delivery-only; the viewer is a QA harness.
+
+See [`references/production-requirements.md`](references/production-requirements.md)
+and [`MILESTONES.md`](MILESTONES.md) for the locked contract.
+
+## Scope boundary
+
+No configurator, XR implementation, React Three Fiber scene, custom renderer,
+physics system, automatic LOD, Blender MCP, custom add-on, or asset scraping is
+required for the current milestone.
 
 The department is now defined around **repeatable asset production from brief to validated export**. The first operators are the project maintainer and Hermes. Every deployment should leave a source BLEND, requested export, review previews, and QA report.
 
@@ -132,11 +116,16 @@ Success baseline: first reviewable render under 30 minutes, zero known export fa
 
 ## Status
 
-M2's technical catalog gate is complete: two Blender-authored hard-surface fixtures
-pass source generation, export/re-import QA, optimization, validation, budgets,
-browser smoke, and Lighthouse. M3 can now improve reusable assets and contributor
-experience without widening the runtime surface.
+The foundation is public and the department contract is locked. Asset Manager is
+the registry authority; the next milestone is proving Blender-authored assets
+through the existing delivery gates without widening the integration surface.
 
-|Web asset delivery and product viewers are documented in [`skills/web-asset-delivery/SKILL.md`](skills/web-asset-delivery/SKILL.md) and [`skills/web-product-viewer/SKILL.md`](skills/web-product-viewer/SKILL.md).|
-|
-|See [`MILESTONES.md`](MILESTONES.md) for the locked decisions and roadmap.|
+Web asset delivery, product viewers, and asset coordination are in
+[`skills/web-asset-delivery/SKILL.md`](skills/web-asset-delivery/SKILL.md),
+[`skills/web-product-viewer/SKILL.md`](skills/web-product-viewer/SKILL.md), and
+[`skills/asset-manager/SKILL.md`](skills/asset-manager/SKILL.md).
+
+See [`MILESTONES.md`](MILESTONES.md) for the locked decisions and roadmap.
+
+Contributions follow [`CONTRIBUTING.md`](CONTRIBUTING.md). The repository is MIT
+licensed.

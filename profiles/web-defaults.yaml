@@ -43,7 +43,8 @@ compression:
 lighthouse:
   lcp_ms: 2500
   cls: 0.10
-  inp_ms: 200
+  tbt_ms: 200
+  inp_field_ms: 200
   accessibility: 95
   performance: 90
 
@@ -65,12 +66,12 @@ rules:
   no_unused_animation_clips: true
   no_hidden_high_poly_meshes: true
   instancing_threshold: 20   # merge repeated geometry when copies >= this count
-  merge_meshes: true         # delivery GLBs may join meshes; canonical GLBs retain source selection
+  merge_meshes: false        # only merge when it does not destroy runtime selection
 
 # ── Supported runtimes per extension ─────────────────────────────────────────
 extensions_required:
   EXT_meshopt_compression: [three]
-  KHR_mesh_quantization: [three]
+  KHR_mesh_quantization: [three, model-viewer]
   KHR_texture_basisu: [three, model-viewer]
   KHR_draco_mesh_compression: [three, model-viewer]   # compatibility only
   EXT_texture_webp: [three]                            # fallback, not GPU-optimal

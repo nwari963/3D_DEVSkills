@@ -12,7 +12,7 @@ metadata:
 status: tested
 last_exercised: 2026-08-21
 supported_runtimes: [three, model-viewer]
-required_outputs: [web.glb, metrics.json, qa-report]
+required_outputs: [web.glb, transient smoke metrics, qa-report]
 known_limitations: [no auto-LOD, KTX2 requires external ktx binary, not both Draco+Meshopt]
 ---
 
@@ -20,9 +20,9 @@ known_limitations: [no auto-LOD, KTX2 requires external ktx binary, not both Dra
 
 ## When to Use
 
-Use when a canonical GLB from the Blender asset-creation workflow needs to ship on the web.
+Use when a pinned canonical GLB in the Assets repository needs to be validated for web delivery.
 
-Do not use for Blender authoring — that is `3d-asset-creation`. This skill starts where the Blender layer ends: at the canonical GLB.
+Do not use for Blender authoring — that is `3d-asset-creation`. Asset optimization and publishing happen in the authoritative Assets package; this skill validates the pinned consumer outputs.
 
 ## Profile routing
 
@@ -52,19 +52,19 @@ Ask the first group as one concise batch, maximum three questions:
 
 ### 2. Validate the canonical GLB
 
-Run `npm run validate:assets` on `fixtures/<name>/canonical.glb`.
+Run `npm run assets:check`, then `npm run validate:assets` on the synchronized `fixtures/<name>/canonical.glb`.
 
-Fail on: validator errors, unsupported `extensionsRequired`, missing default scene.
+Fail on validator errors, unsupported `extensionsRequired`, or a missing default
+scene. Retain the validator result and re-import the canonical GLB into a clean
+Blender scene to inspect transforms, axes, materials, UVs, and animations.
 
 Record warnings in the brief.
 
-### 3. Optimize
+### 3. Confirm the published web export
 
-Run `npm run optimize:assets` on the canonical GLB.
-
-Output: `fixtures/<name>/web.glb`.
-
-Pipeline: weld → dedup → prune → Meshopt compress → quantize.
+The authoritative Assets package must already contain `exports/web.glb`.
+The production repository does not rewrite `fixtures/<name>/web.glb`; sync copies
+the pinned export for verification.
 
 **Texture compression:**
 
@@ -81,21 +81,21 @@ If `ktx` is on PATH, the optimizer will use it automatically.
 
 ### 4. Check budgets
 
-Run `npm run check:asset-budgets -- --input fixtures/<name>/web.glb --profile <chosen>`.
+Run smoke first, then `npm run check:asset-budgets -- --input fixtures/<name>/web.glb --profile <chosen> --metrics-dir .cache/asset-metrics`.
 
 With no `--input` it checks every `fixtures/*/web.glb`. It also enforces runtime
-draw calls from `metrics.json` when the smoke test has produced one, so run the
+draw calls from `.cache/asset-metrics/` when the smoke test has produced them, so run the
 smoke gate before treating a budget pass as complete.
 
 Fail on any budget overrun. Record the delta.
 
 ### 5. Smoke test
 
-Run `npm run smoke:viewer -- --fixture fixtures/<name>/web.glb --profile <chosen>`.
+Run `npm run smoke:viewer -- --fixture fixtures/<name>/web.glb --profile <chosen> --metrics-dir .cache/asset-metrics`.
 
 This is an automated pass/fail gate in headless Chromium. It fails on load
 errors, console errors, failed requests, missing resources, zero draw calls, or
-draw calls over budget, and writes `fixtures/<name>/metrics.json`.
+draw calls over budget, and writes transient metrics to `.cache/asset-metrics/`.
 
 Use `--headed` to watch it and confirm visual sanity yourself.
 
@@ -105,11 +105,23 @@ Use `--headed` to watch it and confirm visual sanity yourself.
 npm run ci
 ```
 
-Runs validate → budgets → smoke in order and stops at the first failure.
+Runs validator regression → optimize → validate → smoke → budgets → Lighthouse
+and stops at the first failure.
 
-### 7. Write the QA report
+### 7. Write the QA report and review page
 
-Fill `templates/qa-report.md` for the asset. Record all metrics, pass/fail per gate, and any deliberate simplifications.
+Fill `templates/qa-report.md` for the asset. Record all metrics, pass/fail per gate,
+source/export lineage, visual inspection, and deliberate simplifications.
+
+Then run:
+
+```bash
+npm run review:generate
+```
+
+Open `fixtures/<name>/review.html` in Hermes preview. The page is generated from
+`qa-report.md`, `metrics.json`, previews, and artifact links; those files remain the
+source of truth.
 
 ### 8. Update the brief
 
@@ -134,10 +146,10 @@ Known simplifications: [list or "none"]
 
 ## Pitfalls
 
-- **KTX2 needs the external `ktx` binary.** `@gltf-transform/cli` shells out to
+- **KTX2 needs the external `ktx` binary.** Assets-side publishing shells out to
   Khronos KTX-Software; there is no Homebrew formula, so install it from
-  https://github.com/KhronosGroup/KTX-Software/releases. `optimize-gltf.mjs`
-  probes for it and falls back to WebP with a warning when absent.
+  https://github.com/KhronosGroup/KTX-Software/releases. Record a WebP fallback
+  explicitly when the binary is absent.
 - **WebP is not a KTX2 substitute.** It reduces transfer size but leaves GPU
   memory untouched — a 512² texture still costs ~1.4 MB VRAM either way. Do not
   report a WebP build as satisfying the profile's texture budget.
